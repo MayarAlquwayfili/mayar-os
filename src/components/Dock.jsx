@@ -2,11 +2,13 @@ import { AnimatePresence, motion } from 'framer-motion'
 import AppIconMoheetik from '../assets/Moheetik/AppIconMoheetik.svg'
 import AppIconQaffatek from '../assets/AppIconQaffatek.svg'
 import AppIconRECLAB from '../assets/RECLAB/AppIconRECLAB.svg'
+import AppIconSuhail from '../assets/Suhail/AppIconSuhail.png'
 import ManualFolderIconLight from '../assets/ManuaFloder.svg'
 import ManualFolderIconDark from '../assets/ManuaFloderDark.svg'
 import { accentTokens } from '../utils/windowContentTheme'
 
 const DOCK_APPS = [
+  { id: 'Suhail', label: 'Suhail', icon: AppIconSuhail, iconFit: 'cover' },
   { id: 'Moheetik', label: 'Moheetik', icon: AppIconMoheetik, iconFit: 'cover' },
   { id: 'Qaffatek', label: 'Qaffatek', icon: AppIconQaffatek, iconFit: 'cover' },
   { id: 'RECLAB', label: 'RECLAB', icon: AppIconRECLAB, iconFit: 'cover' },

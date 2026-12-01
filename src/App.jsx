@@ -19,6 +19,7 @@ import SideBAlbumContent from './components/SideBAlbumContent'
 import ImagePreviewContent from './components/ImagePreviewContent'
 import HowToWorkContent from './components/HowToWorkContent'
 import QaffatekContent from './components/QaffatekContent'
+import SuhailContent from './components/SuhailContent'
 import DraggableDesktopItem from './components/DraggableDesktopItem'
 import AdminFolderCursorTip from './components/AdminFolderCursorTip'
 import AdminNotifications from './components/AdminNotifications'
@@ -175,7 +176,7 @@ function MoheetikSplitContent({ uiTheme = 'light' }) {
         <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4 pb-8 mb-10 border-b border-gray-100">
           <div>
             <p className={META_KEY_CLS}>Timeline</p>
-            <p className={META_VAL_CLS}>11/2025 - 12/2025</p>
+            <p className={META_VAL_CLS}>11/2025 - 1/2026</p>
           </div>
           <div>
             <p className={META_KEY_CLS}>My Role</p>
@@ -211,11 +212,13 @@ function MoheetikSplitContent({ uiTheme = 'light' }) {
             <p className={BODY_CLS}>
               Arriving at an address is just the start of the real challenge. GPS
               can lead you to a building, but it won&apos;t find the door handle or
-              the entrance. This is a critical blind spot where technology fails. In
-              our research, 27% of respondents identified mobility as the sector most
-              in need of a breakthrough. We built Moheetik to bridge this gap, taking
-              over the moment the GPS says &lsquo;You have arrived,&rsquo; and guiding
-              the user until the app confirms: &lsquo;Target reached.&rsquo;
+              the entrance. This is a gap in traditional navigation tools: they guide
+              users to a location, but not through the environment around them. In our
+              research, 27% of blind respondents identified mobility for people with
+              disabilities as the sector most in need of a breakthrough. We built
+              Moheetik to bridge this gap, helping users scan their surroundings,
+              select a target, and navigate toward it with distance and directional
+              guidance until the app confirms: &lsquo;Target reached.&rsquo;
             </p>
           </div>
           <div className="min-w-0">
@@ -249,23 +252,34 @@ function MoheetikSplitContent({ uiTheme = 'light' }) {
             <h2 className="text-[24px] font-bold leading-tight tracking-tight text-gray-900 mb-4">
               Magic Tap. Haptic zones.<br />Arabic voice. Custom Core&nbsp;ML.
             </h2>
-            <p className={BODY_CLS}>
-              During usability testing, we realized we were designing for an
-              experience we didn&apos;t fully understand. Since a tester advised us
-              to practice VoiceOver, I haven&apos;t opened the app without it. To make
-              navigation seamless, we integrated the{' '}
-              <strong className="font-semibold text-gray-900">Magic Tap</strong> gesture
-              for instant scanning and a 3-meter haptic zone where vibrations intensify
-              as you get closer to the target. Our research also highlighted a major
-              exclusion: the lack of localized accessibility tools that support Arabic.
-              We broke this barrier by integrating real-time{' '}
-              <strong className="font-semibold text-gray-900">Arabic voice guidance</strong>{' '}
-              to ensure the experience felt native and intuitive. Furthermore, because
-              standard YOLO models lacked critical navigation objects like doors and
-              stairs, we supplemented them by custom-training our own{' '}
-              <strong className="font-semibold text-gray-900">Core ML model</strong>{' '}
-              (MoheetikModel) from scratch.
-            </p>
+            <div className={`${BODY_CLS} space-y-4`}>
+              <p>
+                During usability testing, we realized we were designing for an
+                experience we didn&apos;t fully understand. Since a tester advised us
+                to practice VoiceOver, I haven&apos;t opened the app without it.
+              </p>
+              <p>
+                To make navigation seamless, we integrated the{' '}
+                <strong className="font-semibold text-gray-900">Magic Tap</strong> gesture
+                as the primary interaction, allowing users to start and stop scanning
+                with a simple gesture, and a 3-meter haptic zone where vibrations
+                intensify as users get closer to their target.
+              </p>
+              <p>
+                Our research also highlighted a major accessibility gap: limited Arabic
+                language support in existing tools. We addressed this gap with real-time
+                Arabic audio feedback, announcing detected objects and guiding users
+                toward their selected targets.
+              </p>
+              <p>
+                Furthermore, existing YOLO models lacked essential navigation classes,
+                such as doors and stairs. To address this limitation, we developed and
+                trained a separate custom model from scratch:{' '}
+                <strong className="font-semibold text-gray-900">MoheetikModel</strong>,
+                designed to recognize objects more relevant to users&apos; navigation
+                needs.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -274,16 +288,16 @@ function MoheetikSplitContent({ uiTheme = 'light' }) {
           <div className="min-w-0">
             <p className={META_KEY_CLS + ' mb-3'}>03 — The Impact</p>
             <h2 className="text-[24px] font-bold leading-tight tracking-tight text-gray-900 mb-4">
-              From the Academy stage<br />
-              <span className="text-gray-400">to real independence.</span>
+              Small steps toward independent navigation.
             </h2>
             <p className={BODY_CLS}>
-              Our journey wasn&apos;t just about code. We were selected to showcase at
-              the Apple Developer Academy. Presenting Moheetik at the Authority for
-              Persons with Disabilities (APD) and seeing users find a bottle or a chair
-              independently proved our impact. We started with doors and stairs, but our
-              vision is to expand to every daily essential, ensuring that &lsquo;arriving&rsquo;
-              is never the end of the journey.
+              Moheetik was one of only two projects selected for showcase from the
+              Apple Developer Academy. We presented Moheetik at the Authority for
+              Persons with Disabilities (APD), where users tested the app and
+              independently located objects such as a bottle and a chair. We started
+              by addressing navigation needs through objects like doors and stairs,
+              with a vision to expand Moheetik to recognize everyday essentials beyond
+              navigation.
             </p>
           </div>
           <div className="min-w-0">
@@ -432,16 +446,22 @@ function RECLABContent({ uiTheme = 'light' }) {
           01 — The Challenge
         </p>
         <h2 className="text-[28px] sm:text-[34px] font-bold tracking-tight leading-[1.2] text-gray-900 mb-8">
-          &lsquo;What are your hobbies?&rsquo;<br />
+          &ldquo;What are your hobbies?&rdquo;<br />
           <span className="text-gray-400 font-normal">
             For a Multipotentialite, this is a trick question.
           </span>
         </h2>
         <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600 mb-8">
-          Being a &lsquo;Hobby Collector&rsquo; is about the constant thrill of discovery.
-          But once that initial curiosity is satisfied, the spark often disappears. Without a
-          system to capture the journey, these experiments quickly vanish into a graveyard of
-          abandoned hobbies.
+          Being a &ldquo;Hobby Collector&rdquo; means constantly discovering new interests. But
+          the excitement of starting something new doesn&apos;t always last. As curiosity shifts
+          from one hobby to another, previous experiences are easily forgotten, leaving behind a
+          collection of beginnings with little to look back on.
+        </p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-4">
+          Community Insights
+        </p>
+        <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600">
+          Across hobbyist communities, a recurring feeling stood out:
         </p>
         <div className="space-y-3 my-10 max-w-[min(90vw,560px)] border-l-2 border-gray-200 pl-6 text-left">
           <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-500 italic">
@@ -455,10 +475,10 @@ function RECLABContent({ uiTheme = 'light' }) {
           </p>
         </div>
         <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600 mb-6">
-          Current productivity apps are built to track &lsquo;finishing.&rsquo; They treat tasks
-          like chores to be checked off instead of experiments to be celebrated. This gap makes
-          even a small win — perfecting a new matcha recipe, folding 100 paper stars — feel like
-          it never happened. Without a record, these achievements simply fade away.
+          Traditional productivity apps often focus on tracking completion. They treat activities
+          as tasks to check off, rather than experiences worth remembering. As a result, small
+          achievements, from perfecting a new matcha recipe to folding 100 paper stars, can easily
+          go unrecorded.
         </p>
         <p className="text-[16px] leading-[1.8] tracking-[0.01em] font-semibold text-gray-900">
           Every &lsquo;Day 1&rsquo; deserves more than a checkmark. It needs a Record.
@@ -565,12 +585,22 @@ function RECLABContent({ uiTheme = 'light' }) {
                 Don&apos;t just do it.<br />
                 <span className="text-gray-400 font-normal">Hit REC.</span>
               </h2>
-              <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600">
-                RECLAB is a space designed for the Hobby Collector. Inspired by movie scientists
-                recording experiments on old-school tapes, the app treats every curiosity as an
-                experiment — replacing the pressure of mastering a skill with the joy of simply
-                trying it.
-              </p>
+              <div className="space-y-5 text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600">
+                <p>
+                  RECLAB transforms the idea of a personal memory box into an interactive
+                  Recording Lab for Hobby Collectors.
+                </p>
+                <p>
+                  I designed the experience around three key interactions: recording new
+                  interests as experiments, using the Randomizer to discover what to try next,
+                  and building a personal Collection of Wins to revisit completed experiences.
+                </p>
+                <p>
+                  Inspired by the old-school tape recorders used by scientists in movies, the
+                  interface carries this concept into the product through its
+                  recording-inspired experience and visual language.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -581,17 +611,25 @@ function RECLABContent({ uiTheme = 'light' }) {
           >
             <div className="min-w-0 w-full max-w-full break-words">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
-                03 — The Randomizer
+                03 — The Impact
               </p>
               <h2 className="text-[28px] font-bold leading-[1.2] tracking-tight text-gray-900 mb-6">
-                Too many options?<br />
-                <span className="text-gray-400 font-normal">Let the Randomizer decide.</span>
+                A little idea, turned into a working MVP.
               </h2>
-              <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600">
-                To solve Decision Paralysis, the &lsquo;Randomizer&rsquo; spins through the list
-                of experiments to pick the next move. It turns an overwhelming list of choices
-                into a fun, low-pressure start to a new adventure — making sure no small win ever
-                fades away.
+              <div className="space-y-5 text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600">
+                <p>
+                  RECLAB started with a simple Summer List: a collection of random things I was
+                  curious to explore. The idea was to turn that personal habit into something
+                  more meaningful, a space where every experiment could be recorded and revisited.
+                </p>
+                <p>
+                  The project grew into an iOS MVP, giving me the opportunity to take it from
+                  concept to implementation while bringing product design and development
+                  together in one experience.
+                </p>
+              </div>
+              <p className="mt-6 text-[16px] leading-[1.8] tracking-[0.01em] font-semibold text-gray-900">
+                Every experiment deserves a record, even the ones that are still in progress.
               </p>
             </div>
           </section>
@@ -603,22 +641,22 @@ function RECLABContent({ uiTheme = 'light' }) {
           >
             <div className="min-w-0 w-full max-w-full break-words">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
-                04 — The Impact
+                03 — The Impact
               </p>
               <h2 className="text-[28px] font-bold leading-[1.2] tracking-tight text-gray-900 mb-6">
-                Success isn&apos;t about the finish line.
+                What&apos;s Next?
               </h2>
-              <p className="text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600 mb-6">
-                RECLAB started as a challenge to digitize my &lsquo;Summer List&rsquo; — a
-                collection I make every summer of random things I want to try just because.
-                Building this app was one of the most enjoyable challenges I&apos;ve taken on.
-                The next step is to get RECLAB into the hands of other Hobby Collectors, and see
-                how they interact with the Lab — from the moment they hit REC to start a journey,
-                to the moment they save it as a Win.
-              </p>
-              <p className="text-[16px] leading-[1.8] tracking-[0.01em] font-semibold text-gray-900">
-                Ensuring that every &lsquo;just trying&rsquo; is a win worth a record.
-              </p>
+              <div className="space-y-5 text-[15px] leading-[1.9] tracking-[0.01em] text-gray-600">
+                <p>
+                  RECLAB is still a work in progress. The next step is to refine the experience,
+                  improve the app based on further development and testing, and eventually bring
+                  it to the App Store.
+                </p>
+                <p>
+                  The goal is to make RECLAB a space where more Hobby Collectors can document
+                  their experiments and build a collection of their own.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -892,6 +930,8 @@ function CVEntry({ title, titleHref, meta, date, bullets, bulletBeforeAccent }) 
 const WINDOW_PRESETS = {
   'How to Work with Me': { w: 440, h: 560, centered: true },
   Lab: { w: 440, h: 400, centered: true },
+  /** Suhail — wide enough for the 0.8fr / 1.2fr split, embedded PDF toolbars and paired screens. */
+  Suhail: { w: 1200, h: 720, centered: true },
   Qaffatek: { w: 1400, h: 750, centered: true },
   RECLAB: { w: 1400, h: 750, centered: true },
   'cash-obsolete-research': { w: 1080, h: 800, centered: true },
@@ -928,11 +968,14 @@ function MacWindow({
         : variant === 'notion-slider'
           ? WINDOW_PRESETS.NOTION_SLIDER ?? {}
           : WINDOW_PRESETS[title] ?? {}
-  const { w: minW, h: minH } = minWindowSizeForTitle(title)
+  const { w: baseMinW, h: baseMinH } = minWindowSizeForTitle(title)
+  // Never let a window's floor exceed the visible desktop (e.g. Qaffatek / RECLAB at 1368px).
+  const minW = Math.min(baseMinW, window.innerWidth)
+  const minH = Math.min(baseMinH, window.innerHeight - MENU_BAR_PX)
   const defaultW = preset.w ?? 700
   const defaultH = preset.h ?? 500
-  const initialW = Math.max(minW, defaultW)
-  const initialH = Math.max(minH, defaultH)
+  const initialW = Math.min(Math.max(minW, defaultW), window.innerWidth)
+  const initialH = Math.min(Math.max(minH, defaultH), window.innerHeight - MENU_BAR_PX)
 
   const [position, setPosition] = useState(() => {
     if (preset.centered) {
@@ -971,6 +1014,21 @@ function MacWindow({
     const z = getResizeZone(e.clientX, e.clientY, rect)
     setHoverZone(z)
   }, [isMaximized, isDragging, isResizing])
+
+  // While dragging or resizing, the pointer sweeps across window content: block text selection.
+  useEffect(() => {
+    if (!isDragging && !isResizing) return
+    const body = document.body
+    const prevUserSelect = body.style.userSelect
+    const prevWebkitUserSelect = body.style.webkitUserSelect
+    body.style.userSelect = 'none'
+    body.style.webkitUserSelect = 'none'
+    window.getSelection()?.removeAllRanges()
+    return () => {
+      body.style.userSelect = prevUserSelect
+      body.style.webkitUserSelect = prevWebkitUserSelect
+    }
+  }, [isDragging, isResizing])
 
   const startResize = useCallback((e, zoneOverride) => {
     const el = windowRef.current
@@ -1298,6 +1356,8 @@ function MacWindow({
               })
             }
           />
+        ) : title === 'Suhail' ? (
+          <SuhailContent uiTheme={uiTheme} />
         ) : title === 'Moheetik' ? (
           <MoheetikSplitContent uiTheme={uiTheme} />
         ) : title === 'RECLAB' ? (

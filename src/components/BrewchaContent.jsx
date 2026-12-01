@@ -101,20 +101,49 @@ export default function BrewchaContent({ uiTheme = 'light' }) {
                 )
               })}
             </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400">01. The Challenge</p>
+            <h2 className="text-[28px] font-bold leading-[1.2] tracking-tight text-gray-900">
+              What if making the drink was just as exciting as drinking it?
+            </h2>
             <p>
-              We all love a good coffee or matcha run. For many, a quick grab-and-go from a traditional café is exactly what they need. However, our research showed that this passive experience leaves out a specific group: the creators who love the process just as much as the product.
+              For many people, visiting a café is about convenience: ordering a drink, picking it up, and heading out. But this familiar grab-and-go experience leaves little room for those who enjoy experimenting with flavors and being part of the creative process.
+            </p>
+            <p>To explore this, we surveyed 81 respondents and found that:</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li><strong className="font-semibold text-gray-900">77%</strong> felt that current café experiences had become repetitive.</li>
+              <li><strong className="font-semibold text-gray-900">67%</strong> expressed a strong interest in making their own drinks from scratch.</li>
+            </ul>
+            <p>
+              These findings revealed an opportunity to rethink the traditional café experience and give customers a more active role in it.
+            </p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 pt-10">02. The Solution</p>
+            <h2 className="text-[28px] font-bold leading-[1.2] tracking-tight text-gray-900">Don&apos;t just order it. Create it.</h2>
+            <p>
+              We created <strong className="font-semibold text-gray-900">Brewcha Studio</strong>, an interactive beverage workshop that transforms making a drink into an experience of its own.
             </p>
             <p>
-              We surveyed 81 respondents; 77% felt that current cafe experiences have become repetitive, and 67% expressed a strong interest in building their own drinks from scratch.
+              Rather than simply ordering from a menu, customers take an active role in creating their drinks, from choosing ingredients to preparing and personalizing their final creation.
+            </p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 pt-6">2.1 The Experience</p>
+            <p>The experience was designed around four main touchpoints:</p>
+            <p className="text-[15px] font-semibold text-gray-900">01. Build Your Drink</p>
+            <p>
+              Customers begin at a touchscreen interface where they create their own drink recipes. I designed UI features such as &quot;Brewcha&apos;s Favorite&quot; tags to guide their choices and help reduce decision fatigue.
+            </p>
+            <p className="text-[15px] font-semibold text-gray-900">02. Make It Yours</p>
+            <p>
+              Once their recipe is ready, customers head to the Sticker Bar to personalize their cups using Brewcha&apos;s sticker collection.
+            </p>
+            <p className="text-[15px] font-semibold text-gray-900">03. Get Hands-On</p>
+            <p>
+              Customers move to their assigned stations, equipped with an apron, pre-portioned ingredients, specialized tools, and an instruction card to guide them through preparing their drinks.
+            </p>
+            <p className="text-[15px] font-semibold text-gray-900">04. Capture Your Creation</p>
+            <p>
+              After preparing their drinks, customers can enjoy their creations and capture photos to share their experience.
             </p>
             <p>
-              Instead of opening just another cafe, we created Brewcha Studio an interactive beverage workshop. To test and validate this concept with real users, we executed a live prototype.
-            </p>
-            <p>
-              The journey begins at a touchscreen interface. To prevent decision fatigue, I designed UI features like "Brewcha’s Favorite" tags to guide users as they build their custom recipes. Once the prep is done, the fun starts. Customers head to the Sticker Bar to customize their cups.
-            </p>
-            <p>
-              Next, they move to their assigned station. We provide them with everything they need: an apron, a kit of pre-portioned ingredients, specialized tools, and an instruction card. Finally, it's time for them to enjoy their creation and capture the perfect photo to share. By empowering the customer to be the creator, we turned a simple drink into a memorable, shareable experience.
+              To move beyond the idea, we executed a live prototype to test the concept and experience with real users.
             </p>
             </div>
           </div>

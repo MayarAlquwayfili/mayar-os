@@ -5,7 +5,7 @@ import PdfFloderIcon from '../assets/PdfFloder.svg'
 
 // ─── Tool stacks ──────────────────────────────────────────────────────────────
 
-export const MOHEETIK_TOOLS = ['SwiftUI', 'CoreML', 'ARKit', 'Figma', 'Cursor (AI)']
+export const MOHEETIK_TOOLS = ['SwiftUI', 'CoreML', 'ARKit', 'Figma', 'Miro', 'Cursor (AI)']
 
 export const RECLAB_TOOLS = ['Figma', 'SwiftUI', 'SwiftData', 'UIKit', 'ImageIO', 'Cursor (AI)']
 

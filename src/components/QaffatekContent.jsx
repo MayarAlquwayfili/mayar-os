@@ -7,6 +7,8 @@ import MockupBint     from '../assets/Qaffatek/MockupBint.svg'
 import MockupAjouz    from '../assets/Qaffatek/MockupAjouz.svg'
 import MockupTime     from '../assets/Qaffatek/MockupTime.svg'
 
+import QaffatekUserFlowPdf from '../assets/Qaffatek/docs/Qaffatek_UserFlow.pdf'
+import PdfEmbed from './PdfEmbed'
 import { contentTokens } from '../utils/windowContentTheme'
 
 const Q_PURPLE = '#7B3FF2'
@@ -24,6 +26,7 @@ const TOOLS = [
   'AVFoundation',
   'Xcode',
   'Figma',
+  'Miro',
   'App Store Connect',
   'TestFlight',
 ]
@@ -280,16 +283,10 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           <span className="block text-[32px] text-gray-400 font-normal">and we miss how we used to hang out back then.</span>
         </h2>
         <div className={BODY_CLS}>
-          <p className="mb-6">
-            Mayar created and originated Qaffatek as an iOS game from October 2025 onward, successfully digitizing a
-            traditional regional paper game for iPhone. The interface was designed in Figma, and the game logic and
-            gameplay were implemented in Swift (SwiftUI). We’ve all been there: the conversation dies, boredom kicks in,
-            and suddenly everyone is staring at their phones just because there’s nothing else to do. It’s a moment that
-            always made us miss how we used to hang out back then.
-          </p>
-          <p className="mb-6">Back in school, our breaks felt completely different. All we had was a pen, some paper, and a game everyone knows called "Ghamza." We would start by writing the roles of the Weld, Bint, and Ajouz on tiny scraps of paper, then spend the whole break trying to catch a wink or hide one. That’s the connection we miss, and we really wanted to bring back.</p>
-          <p className="mb-6">We realized we weren't the only ones feeling this way; it’s a huge part of our culture. 70% of Saudi families still play traditional games during gatherings like Ramadan, and 60% of people believe these games are essential for strengthening family bonds.</p>
-          <p className="mb-0">Our goal was to digitize that old-school paper game and make it work for today, building a digital bridge that transforms that nostalgia into a modern way to get people together again.</p>
+          <p className="mb-6">We’ve all been there: the conversation dies, boredom kicks in, and suddenly everyone is staring at their phones.</p>
+          <p className="mb-6">Back in school, our breaks were different. All we needed was a pen, some paper, and a game we all knew: "Ghamza." We’d write the roles of the Weld, Bint, and Ajouz on tiny scraps of paper, then spend the whole break trying to catch a wink or hide one.</p>
+          <p className="mb-6">Our survey showed that <strong className="font-semibold text-gray-900">70% of respondents</strong> played traditional offline games during family gatherings, while <strong className="font-semibold text-gray-900">60% of youth respondents</strong> said these games help strengthen family bonds.</p>
+          <p className="mb-0">We saw an opportunity to bring Ghamza into the digital world, making it easy to play during modern gatherings.</p>
         </div>
       </div>
 
@@ -402,8 +399,17 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               </h2>
               <div className={BODY_CLS}>
                 <p className="mb-0">
-                  We didn’t want the phone to be the center of attention; instead, we wanted it to act as a "Game Master" that secretly assigns the roles. Once everyone knows their character and their mission, the phone is put away, and the real game begins.
+                  We designed the phone to act as the Game Master, secretly assigning each player a role and mission. Once everyone knows their part, the phone is put away, and the real game begins.
                 </p>
+              </div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mt-12 mb-5">
+                2.1 Product Planning
+              </p>
+              <div className={BODY_CLS}>
+                <p className="mb-6 font-semibold text-gray-900">From paper prototype to digital experience.</p>
+                <p className="mb-6">Before moving into design, we tested the game using a paper prototype with a group of participants. These trials helped us estimate the average round duration, leading us to introduce a customizable timer ranging from 30 seconds to 3 minutes.</p>
+                <p className="mb-0">We then mapped the app's user flow, outlining the journey from adding players to completing a game round.</p>
+                <PdfEmbed className="mt-8" uiTheme={uiTheme} src={QaffatekUserFlowPdf} title="Qaffatek User Flow" fileName="Qaffatek_UserFlow.pdf" view="view=Fit" />
               </div>
             </div>
           </section>
@@ -433,14 +439,14 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           >
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
-                2.1 Visual Identity
+                2.2 Visual Identity
               </p>
               <h2 className="font-bold leading-tight tracking-tight text-gray-900 mb-8">
                 <span className="block text-[36px]">Rooted in Culture.</span>
-                <span className="block text-[32px] text-gray-400 font-normal">from Bisht to Qamis.</span>
+                <span className="block text-[32px] text-gray-400 font-normal">From Bisht to Qamis.</span>
               </h2>
               <div className={BODY_CLS}>
-                <p className="mb-0">We kept the visual identity rooted in our culture, making sure each character felt familiar. From the Bisht to the Qamis, these details weren't just for decoration; they were about making the whole experience feel authentic.</p>
+                <p className="mb-0">The visual identity draws inspiration from traditional Saudi clothing. We incorporated clothing patterns into the Arabic logo and used familiar attire, such as the Bisht and Qamis, to shape each character’s look.</p>
               </div>
             </div>
           </section>
@@ -452,11 +458,11 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           >
             <div className="w-full max-w-[720px] text-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
-                2.2 The Bridge
+                2.3 Meet the Characters
               </p>
               <h2 className="font-bold leading-tight tracking-tight text-gray-900 mb-0">
-                <span className="block text-[36px]">To keep the game’s soul alive,</span>
-                <span className="block text-[32px] text-gray-400 font-normal">we brought back the three iconic roles everyone knows.</span>
+                <span className="block text-[36px]">Know your role. Watch your back.</span>
+                <span className="block text-[32px] text-gray-400 font-normal">Don't get caught.</span>
               </h2>
             </div>
           </section>
@@ -471,7 +477,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-4"
                 style={{ color: Q_PURPLE }}
               >
-                2.2.1 The Weld
+                2.3.1 The Weld
               </p>
               <h2
                 className="text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7"
@@ -480,7 +486,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 The<br />Weld.
               </h2>
               <p className={BODY_CLS}>
-                The Weld: The secret suitor who has to wink at the girls without being caught. He’s the one controlling the tempo of the game, looking for that perfect split second to make his move.
+                The secret suitor, whose mission is to wink at the girls without getting caught. But can he make his move without revealing himself?
               </p>
             </div>
           </section>
@@ -495,7 +501,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-4"
                 style={{ color: Q_ORANGE }}
               >
-               2.2.2 The Bint
+               2.3.2 The Bint
               </p>
               <h2
                 className="text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7"
@@ -504,7 +510,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 The<br />Bint.
               </h2>
               <p className={BODY_CLS}>
-                The Bint: Who receives the wink and announces she’s "engaged."
+                The one who receives the wink and announces her engagement out loud. But can she do it without giving away who winked at her?
               </p>
             </div>
           </section>
@@ -519,7 +525,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-4"
                 style={{ color: Q_GREEN }}
               >
-              2.2.3 The Ajouz
+              2.3.3 The Ajouz
               </p>
               <h2
                 className="text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7"
@@ -528,7 +534,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 The<br />Ajouz.
               </h2>
               <p className={BODY_CLS}>
-                The Ajouz: The protector who watches everyone to catch the Weld and shout "Qaftatk!"
+                The protector, keeping a close eye on everyone to catch the Weld. And when she does, she shouts, "Qaffatek!"
               </p>
             </div>
           </section>
@@ -539,8 +545,14 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
             className="md:col-start-1 md:row-start-7 flex items-center py-24 min-h-[85vh] relative z-20"
           >
             <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
+                03. The Impact
+              </p>
+              <h2 className="font-bold leading-tight tracking-tight text-gray-900 mb-8">
+                <span className="block text-[36px]">From a paper game to the App Store.</span>
+              </h2>
               <div className={BODY_CLS}>
-                <p className="mb-6">To make sure we got the 'vibe' right, we ran extensive TestFlight sessions with beta testers. We didn't just stay behind our desks; we took the game to real gatherings, testing it with over 30 players. The feedback was incredible. Even in the beta version, we saw people playing multiple rounds in one sitting. Seeing that level of excitement from our testers was the spark we needed to take Qaftatk all the way to the App Store.</p>
+                <p className="mb-0">We tested Qaffatek the best way we knew how: by playing it with people around us. Through these casual rounds with over 30 players, we identified bugs, refined the gameplay, and saw players coming back for another round.</p>
               </div>
             </div>
           </section>
@@ -553,17 +565,10 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
         ref={impactRef}
         className="relative z-20 mx-auto w-full max-w-[800px] px-6 py-24 text-left sm:px-8 md:px-10"
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
-          03. The Impact
-        </p>
-        <h2 className="font-bold leading-tight tracking-tight text-gray-900 mb-8">
-          <span className="block text-[36px]">Phones down,</span>
-          <span className="block text-[32px] text-gray-400 font-normal">and the real game begins.</span>
-        </h2>
         <div className={BODY_CLS}>
-          <p className="mb-6">The most unforgettable moment for our team was receiving that first email: 'Your app, قفطتك, has been approved for distribution.' It was our very first launch on the App Store. It wasn't just a challenge anymore; it was a real product.</p>
-          <p className="mb-6">Since its release, we’ve reached our first 100 players. But for us, the real win wasn’t the numbers! It was seeing the game do exactly what we hoped it would: getting people to put their phones aside and start looking at each other. We managed to take a favorite childhood memory and give it a permanent home in our modern gatherings. </p>
-          <p className="mb-0">So the next time the conversation dies and boredom kicks in, the fun is just getting started.</p>
+          <p className="mb-6">Then came the email we had been waiting for: <strong className="font-semibold text-gray-900">Qaffatek was approved for distribution on the App Store.</strong> Our first app launch was no longer just a project milestone; it was a real product in people's hands.</p>
+          <p className="mb-6">By November 2026, Qaffatek had reached nearly 1K first-time downloads, bringing a traditional paper-based game into a digital experience designed to bring people together.</p>
+          <p className="mb-0">So the next time the conversation dies, the fun is just getting started.</p>
         </div>
       </section>
     </div>
