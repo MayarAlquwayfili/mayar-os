@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { FadeBlock } from './Reveal'
 import Figure1 from '../assets/Cash/Figure1.webp'
 import Table1 from '../assets/Cash/Table1.webp'
 import Figure3 from '../assets/Cash/Figure3.webp'
@@ -19,21 +19,6 @@ const TOOL_PILLS = [
 const FIGURE_CLS =
   'w-full max-h-[500px] rounded-none object-contain shadow-none'
 const FIGURE_WRAP = 'mx-auto w-full max-w-[800px]'
-
-const fade = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.1 },
-  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-}
-
-function FadeBlock({ className = '', children }) {
-  return (
-    <motion.div {...fade} className={className}>
-      {children}
-    </motion.div>
-  )
-}
 
 export default function CashResearchContent({ uiTheme = 'light' }) {
   const T = contentTokens(uiTheme)
