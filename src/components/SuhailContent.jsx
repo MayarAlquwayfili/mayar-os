@@ -233,7 +233,7 @@ export default function SuhailContent({ uiTheme = 'light' }) {
                 These flows established the foundation for the design phase, translating the
                 product requirements into a structured experience.
               </p>
-              <PdfEmbed uiTheme={uiTheme} src={SuhailSiteMapPdf} title="Site Map" fileName="Suhail_SiteMap.pdf" view="view=Fit" />
+              <PdfEmbed uiTheme={uiTheme} src={SuhailSiteMapPdf} title="Page Hierarchy" fileName="Suhail_SiteMap.pdf" view="view=Fit" />
               <PdfEmbed uiTheme={uiTheme} src={SuhailUserFlowPdf} title="Full UI User Flow" fileName="Suhail_UserFlow.pdf" view="view=Fit" />
 
               <p className={META_KEY_CLS + ' !mt-8'}>04.2 — App Identity</p>
