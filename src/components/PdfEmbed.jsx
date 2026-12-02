@@ -35,7 +35,7 @@ export default function PdfEmbed({
   const iconBtn = `inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80 ${T.pillDefault}`
 
   return (
-    <div className={`min-w-0 ${className}`}>
+    <div className={`min-w-0 text-left ${className}`}>
       <div
         className={`flex w-full min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 ${T.border} ${T.surfaceAlt}`}
       >

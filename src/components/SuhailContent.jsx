@@ -2,16 +2,18 @@ import AppIconSuhail from '../assets/Suhail/AppIconSuhail.png'
 import SuhailTripDetails from '../assets/Suhail/Suhail_TripDetails.png'
 import SuhailVehicleDetails from '../assets/Suhail/Suhail_VehicleDetails.png'
 import SuhailTripStatus from '../assets/Suhail/Suhail_TripStatus.png'
-import SuhailActiveTripMap from '../assets/Suhail/Suhail_ActiveTripMap.png'
-import SuhailHistory from '../assets/Suhail/Suhail_History.png'
+import SuhailAppIdentity from '../assets/Suhail/Suhail_AppIdentity.png'
+import SuhailGraduation from '../assets/Suhail/Suhail_Graduation.jpg'
+import SuhailSilverMedal from '../assets/Suhail/Suhail_SilverMedal.jpg'
+import SuhailExhibition from '../assets/Suhail/Suhail_Exhibition.jpg'
 import SuhailContrastCheck from '../assets/Suhail/Suhail_ContrastCheck.png'
 import SuhailSiteMapPdf from '../assets/Suhail/docs/Suhail_SiteMap.pdf'
 import SuhailUserFlowPdf from '../assets/Suhail/docs/Suhail_UserFlow.pdf'
-import SuhailBrandingPdf from '../assets/Suhail/docs/Suhail_Branding.pdf'
 import SuhailDesignSystemPdf from '../assets/Suhail/docs/Suhail_DesignSystem.pdf'
 import SuhailComponentsPdf from '../assets/Suhail/docs/Suhail_Components.pdf'
 import SuhailHandoffPdf from '../assets/Suhail/docs/Suhail_Handoff_TripDetails.pdf'
 import PdfEmbed from './PdfEmbed'
+import { FadeBlock, ScreenReveal } from './Reveal'
 import { contentTokens } from '../utils/windowContentTheme'
 
 /** Same type scale as the Moheetik case study window (App.jsx). */
@@ -25,10 +27,17 @@ const IMG_CLS = 'mx-auto h-auto max-h-[560px] w-auto max-w-full object-contain d
 const APP_STORE_URL = 'https://apps.apple.com/sa/app/suhail/id6775820204'
 
 const META = [
-  { label: 'Timeline', value: 'March 2026 – Present' },
+  { label: 'Timeline', value: '03/2026 – Present' },
   { label: 'My Role', value: 'Product Designer' },
-  { label: 'Team', value: 'Compass X' },
-  { label: 'Context', value: 'Apple Developer Academy | TUWAIQ — final project' },
+  { label: 'Project Type', value: 'iOS App (Apple Developer Academy)' },
+]
+
+const TOOLS = ['Figma', 'Miro']
+
+const IMPACT_PHOTOS = [
+  { src: SuhailGraduation, alt: 'Apple Developer Academy 2026 graduation sashes and certificates', w: 900, h: 1600 },
+  { src: SuhailSilverMedal, alt: 'SAIF 2026 silver medal awarded to Suhail', w: 678, h: 936 },
+  { src: SuhailExhibition, alt: 'Suhail exhibition booth at SAIF 2026', w: 900, h: 1600 },
 ]
 
 function Screen({ src, alt, width, height, className = IMG_CLS }) {
@@ -66,7 +75,7 @@ export default function SuhailContent({ uiTheme = 'light' }) {
           />
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-[20px] font-bold tracking-tight text-gray-900">Suhail</h1>
+              <h1 className="text-[20px] font-bold tracking-tight text-gray-900">Suhail | سهيل</h1>
               <a
                 href={APP_STORE_URL}
                 target="_blank"
@@ -79,10 +88,10 @@ export default function SuhailContent({ uiTheme = 'light' }) {
                   }`}
                   aria-hidden
                 />
-                Published on the App Store
+                Live on App Store
               </a>
             </div>
-            <p className="mt-0.5 text-[13px] font-medium text-gray-500">iOS desert safety app</p>
+            <p className="mt-0.5 text-[13px] font-medium text-gray-500">Safety &amp; Navigation</p>
           </div>
         </header>
 
@@ -94,10 +103,23 @@ export default function SuhailContent({ uiTheme = 'light' }) {
               <p className={META_VAL_CLS}>{value}</p>
             </div>
           ))}
+          <div>
+            <p className={META_KEY_CLS}>Tools</p>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {TOOLS.map((t) => (
+                <span
+                  key={t}
+                  className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${T.pillDefault}`}
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* ── 01. The Challenge ──────────────────────────────── */}
-        <section className="py-10 max-w-[800px]">
+        <section className="py-10 mx-auto max-w-[800px] text-center">
           <p className={META_KEY_CLS + ' mb-3'}>01 — The Challenge</p>
           <h2 className={H2_CLS}>
             A map can guide you through the desert.<br />
@@ -145,8 +167,12 @@ export default function SuhailContent({ uiTheme = 'light' }) {
         <section className="py-10 border-t border-gray-100 grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] items-center gap-6 md:gap-[6%]">
           <div className="min-w-0">
             <div className="flex items-start justify-center gap-3">
-              <Screen src={SuhailTripDetails} alt="Trip Details: trip name, destination, time and group" width={782} height={1600} className="h-auto w-1/2 max-w-[260px] object-contain" />
-              <Screen src={SuhailVehicleDetails} alt="Vehicle Details: car model, color, 4WD and plate" width={782} height={1600} className="h-auto w-1/2 max-w-[260px] object-contain" />
+              <ScreenReveal className="w-1/2 max-w-[260px]">
+                <Screen src={SuhailVehicleDetails} alt="Vehicle Details: car model, color, 4WD and plate" width={782} height={1600} className="h-auto w-full object-contain" />
+              </ScreenReveal>
+              <ScreenReveal className="w-1/2 max-w-[260px]" delay={0.12}>
+                <Screen src={SuhailTripDetails} alt="Trip Details: trip name, destination, time and group" width={782} height={1600} className="h-auto w-full object-contain" />
+              </ScreenReveal>
             </div>
           </div>
           <div className="min-w-0">
@@ -183,16 +209,15 @@ export default function SuhailContent({ uiTheme = 'light' }) {
             </p>
           </div>
           <div className="min-w-0">
-            <Screen src={SuhailTripStatus} alt="Active trip card with return time and emergency contacts, shown in Active and Overdue states" width={937} height={1600} />
+            <ScreenReveal>
+              <Screen src={SuhailTripStatus} alt="Active trip card with return time and emergency contacts, shown in Active and Overdue states" width={937} height={1600} />
+            </ScreenReveal>
           </div>
         </section>
 
-        {/* ── 04. Designing the Experience — mockup left, text right ── */}
-        <section className="py-10 border-t border-gray-100 grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] items-start gap-6 md:gap-[6%]">
-          <div className="min-w-0 md:sticky md:top-8">
-            <Screen src={SuhailActiveTripMap} alt="Active trip on the map with time left" width={782} height={1600} />
-          </div>
-          <div className="min-w-0">
+        {/* ── 04. Designing the Experience — centered, no mockup ── */}
+        <section className="py-10 border-t border-gray-100">
+          <div className="mx-auto min-w-0 max-w-[800px] text-center">
             <p className={META_KEY_CLS + ' mb-3'}>04 — Designing the Experience</p>
             <div className={`${BODY_CLS} space-y-4`}>
               <p className={META_KEY_CLS + ' !mt-0'}>04.1 — Product Planning</p>
@@ -229,7 +254,17 @@ export default function SuhailContent({ uiTheme = 'light' }) {
                 landscape and night sky — expressed through deep navy, warm sand, and
                 terracotta tones.
               </p>
-              <PdfEmbed uiTheme={uiTheme} src={SuhailBrandingPdf} title="Suhail Branding" fileName="Suhail_Branding.pdf" view="view=Fit" />
+              <FadeBlock className="pt-2">
+                <img
+                  src={SuhailAppIdentity}
+                  alt="Suhail identity board: color palette (#2C2E4B, #EBE3D9, #CA7C4C, #F9F7F2), dune pattern, app icon, Arabic and English logo with the line خويك لو أنقطعت, and the star-tower logo mark"
+                  className="h-auto w-full rounded-xl"
+                  width={2400}
+                  height={1598}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </FadeBlock>
 
               <p className={META_KEY_CLS + ' !mt-8'}>04.3 — Design System</p>
               <p className={SUB_CLS}>Building a consistent design language across the app.</p>
@@ -245,7 +280,7 @@ export default function SuhailContent({ uiTheme = 'light' }) {
                 accessibility.
               </p>
               <PdfEmbed uiTheme={uiTheme} src={SuhailDesignSystemPdf} title="Design System" fileName="Suhail_DesignSystem.pdf" />
-              <figure className="pt-2">
+              <figure className="mx-auto max-w-[320px] pt-2">
                 <img
                   src={SuhailContrastCheck}
                   alt="Contrast check: text #2C2E4B on background #F9F7F2 scores 12.26"
@@ -279,9 +314,9 @@ export default function SuhailContent({ uiTheme = 'light' }) {
           </div>
         </section>
 
-        {/* ── 05. Impact — text left, mockup right ────────────── */}
-        <section className="py-10 border-t border-gray-100 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] items-center gap-6 md:gap-[6%]">
-          <div className="min-w-0">
+        {/* ── 05. Impact — text, then the three recognition photos ── */}
+        <section className="py-10 border-t border-gray-100">
+          <div className="min-w-0 max-w-[800px]">
             <p className={META_KEY_CLS + ' mb-3'}>05 — Impact</p>
             <h2 className={H2_CLS}>From an idea to a complete iOS app.</h2>
             <div className={`${BODY_CLS} space-y-4`}>
@@ -302,10 +337,26 @@ export default function SuhailContent({ uiTheme = 'light' }) {
                 It was also selected as one of 40 projects to be presented at the Apple
                 Developer Academy | TUWAIQ graduation ceremony.
               </p>
+              <p>
+                The project also received a{' '}
+                <strong className="font-semibold text-gray-900">Silver Medal at SAIF 2026</strong>.
+              </p>
             </div>
           </div>
-          <div className="min-w-0">
-            <Screen src={SuhailHistory} alt="Trip history with alert status and repeat trip" width={867} height={1600} />
+          <div className="mt-8 grid grid-cols-3 gap-4">
+            {IMPACT_PHOTOS.map((p, i) => (
+              <FadeBlock key={p.src} delay={i * 0.08} className="overflow-hidden rounded-xl aspect-[3/4]">
+                <img
+                  src={p.src}
+                  alt={p.alt}
+                  className="h-full w-full object-cover"
+                  width={p.w}
+                  height={p.h}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </FadeBlock>
+            ))}
           </div>
         </section>
 
