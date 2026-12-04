@@ -25,6 +25,11 @@ function formatMenuBarClock(d) {
   return `${weekday} ${day} ${month} ${h}:${m}`
 }
 
+/** Narrow screens: time only, like a phone status bar. */
+function formatCompactClock(d) {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 /** Shared with the lock screen utility bar (`sizeClass` lets it match that bar's larger targets). */
 export function ThemeToggle({ theme, onToggleTheme, sizeClass = 'h-6 w-6 rounded-md' }) {
   const isLight = theme === 'light'
@@ -169,8 +174,9 @@ export default function TopStatusBar({ theme = 'light', onToggleTheme, onOpenAbo
           </a>
         ))}
 
+        {/* Under 640px the divider and Wi-Fi glyph give their room to the social links */}
         <span
-          className="mos-divider mx-1 h-3 w-px shrink-0"
+          className="mos-divider mx-1 h-3 w-px shrink-0 max-sm:hidden"
           aria-hidden
         />
 
@@ -185,13 +191,13 @@ export default function TopStatusBar({ theme = 'light', onToggleTheme, onOpenAbo
           >
             <WifiOff className="h-[14px] w-[14px] shrink-0" strokeWidth={2} aria-hidden />
             <span
-              className={`whitespace-nowrap text-[12px] font-medium leading-none tracking-tight sm:text-[13px]`}
+              className={`whitespace-nowrap text-[12px] font-medium leading-none tracking-tight max-sm:hidden sm:text-[13px]`}
             >
               Disconnected
             </span>
           </span>
         ) : (
-          <span className={`flex items-center ${STATIC_CLUSTER}`}>
+          <span className={`flex items-center max-sm:hidden ${STATIC_CLUSTER}`}>
             <img
               src={IcWifi}
               alt=""
@@ -214,7 +220,8 @@ export default function TopStatusBar({ theme = 'light', onToggleTheme, onOpenAbo
             isDark ? 'text-mos-paper' : 'text-mos-ink'
           }`}
         >
-          {formatMenuBarClock(now)}
+          <span className="max-sm:hidden">{formatMenuBarClock(now)}</span>
+          <span className="sm:hidden">{formatCompactClock(now)}</span>
         </time>
       </div>
     </header>

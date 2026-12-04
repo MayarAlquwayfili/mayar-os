@@ -59,7 +59,7 @@ const AdminFolderCursorTip = forwardRef(function AdminFolderCursorTip(
         createPortal(
           <div
             role="tooltip"
-            className="pointer-events-none fixed z-[9998]"
+            className="mos-cursor-tip pointer-events-none fixed z-[9998]"
             style={{
               left: tip.x + CURSOR_GAP_PX,
               top: tip.y,

@@ -482,7 +482,8 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
             </span>
             {after}
           </span>
-          {/* What you type into: the real input, kept invisible over the line. */}
+          {/* What you type into: the real input, kept invisible over the line (16px on touch screens so
+              iOS doesn't zoom the page when it takes focus). */}
           <input
             id="mos-terminal-input"
             ref={inputRef}
@@ -500,7 +501,7 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="absolute inset-0 h-full w-full border-0 bg-transparent p-0 font-mono text-[13px] text-transparent opacity-0 outline-none ring-0 focus:outline-none focus:ring-0"
+            className="absolute inset-0 h-full w-full border-0 bg-transparent p-0 font-mono text-[13px] text-transparent opacity-0 [@media(pointer:coarse)]:text-[16px] outline-none ring-0 focus:outline-none focus:ring-0"
             style={{ caretColor: 'transparent' }}
           />
         </div>

@@ -9,6 +9,8 @@ import { contentTokens } from '../utils/windowContentTheme'
  * - Expand: opens the unchanged PDF in a large modal using the browser's built-in viewer
  *   (page navigation + zoom where supported).
  * - Download: serves the original file under its original name.
+ * - Touch screens: phone browsers show only the first page of a PDF in a frame (or none), so
+ *   Expand opens the original in the device's own PDF viewer instead of the modal.
  */
 export default function PdfEmbed({
   src,
@@ -32,7 +34,7 @@ export default function PdfEmbed({
     return () => window.removeEventListener('keydown', onKey)
   }, [open, close])
 
-  const iconBtn = `inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80 ${T.pillDefault}`
+  const iconBtn = `inline-flex h-8 w-8 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80 ${T.pillDefault}`
 
   return (
     <div className={`min-w-0 text-left ${className}`}>
@@ -51,7 +53,13 @@ export default function PdfEmbed({
         </div>
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            if (window.matchMedia?.('(pointer: coarse)').matches) {
+              window.open(src, '_blank', 'noopener')
+              return
+            }
+            setOpen(true)
+          }}
           className={iconBtn}
           aria-label={`Preview ${title}`}
           title="Preview"

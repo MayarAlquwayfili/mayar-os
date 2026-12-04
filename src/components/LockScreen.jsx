@@ -61,7 +61,7 @@ function LockAvatar({ src, isDark }) {
   const ring = isDark ? 'border-mos-accent-night/55' : 'border-mos-accent/70'
   return (
     <div
-      className={`relative z-10 h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full border-[1.5px] ${ring} ${fill}`}
+      className={`relative z-10 h-[clamp(56px,11vh,88px)] w-[clamp(56px,11vh,88px)] shrink-0 overflow-hidden rounded-full border-[1.5px] ${ring} ${fill}`}
       aria-hidden
     >
       {src ? (
@@ -245,7 +245,7 @@ export default function LockScreen({
       aria-modal="true"
       aria-label="Mayar OS lock screen"
       tabIndex={-1}
-      className={`fixed inset-0 z-[10000] flex select-none flex-col items-center justify-between overflow-hidden px-6 pb-[12vh] pt-[14vh] font-sans antialiased outline-none ${surface}`}
+      className={`fixed inset-0 z-[10000] flex select-none flex-col items-center justify-between overflow-hidden px-[max(24px,env(safe-area-inset-left),env(safe-area-inset-right))] pb-[max(12vh,calc(16px+env(safe-area-inset-bottom)))] pt-[max(14vh,calc(52px+env(safe-area-inset-top)))] max-md:pb-[calc(var(--mos-wall-cluster-h)+12px+env(safe-area-inset-bottom))] font-sans antialiased outline-none ${surface}`}
       // Re-locking from the Desktop plays the unlock exit in reverse: the screen drops back into place.
       initial={
         !animateIn ? { opacity: 1 } : reduceMotion ? { opacity: 0 } : { opacity: 0, y: '-6%' }
@@ -283,7 +283,7 @@ export default function LockScreen({
                 : { opacity: 0, y: -20, transition: { duration: 0.4, ease: EASE_OUT } }
             }
           >
-            <h1 className="text-center text-[68px] font-semibold leading-none tracking-[-0.03em]">{greeting}</h1>
+            <h1 className="text-center text-[clamp(36px,11vw,68px)] font-semibold leading-[1.05] tracking-[-0.03em] md:leading-none">{greeting}</h1>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -291,7 +291,7 @@ export default function LockScreen({
       {isLockStage ? (
         <>
           {/* Utility bar — Theme | Skip. */}
-          <motion.div className="absolute right-4 top-3 z-10 flex items-center gap-0.5" {...fadeUp(0.2)}>
+          <motion.div className="absolute right-[max(16px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))] z-10 flex items-center gap-0.5" {...fadeUp(0.2)}>
             <ThemeToggle theme={uiTheme} onToggleTheme={onToggleTheme} sizeClass="mos-glass-hover h-[30px] w-[30px] rounded-lg" />
             <span className="mos-divider mx-1.5 h-3.5 w-px" aria-hidden />
             <button
@@ -322,7 +322,7 @@ export default function LockScreen({
             >
               <time
                 dateTime={now.toISOString()}
-                className="mos-pixel-type tabular-nums block text-[112px] font-medium leading-[0.95] tracking-[-0.04em]"
+                className="mos-pixel-type tabular-nums block text-[clamp(52px,min(22vw,14vh),112px)] font-medium leading-[0.95] tracking-[-0.04em]"
               >
                 {face.main}
                 {face.suffix ? (
@@ -333,7 +333,7 @@ export default function LockScreen({
             {face.caption ? (
               <p
                 aria-live="polite"
-                className={`absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap font-['Caveat'] text-[22px] font-bold leading-none ${muted}`}
+                className={`absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap font-['Caveat'] text-[clamp(18px,5.5vw,22px)] font-bold leading-none ${muted}`}
               >
                 {face.caption}
               </p>
@@ -369,14 +369,14 @@ export default function LockScreen({
                   data-1p-ignore
                   data-lpignore="true"
                   style={{ WebkitTextSecurity: password ? 'disc' : 'none' }}
-                  className={`h-10 w-[260px] select-text rounded-full border px-5 text-center text-[14px] font-medium outline-none transition-colors duration-150 disabled:opacity-70 ${field}`}
+                  className={`h-10 w-[min(260px,calc(100vw-56px))] select-text rounded-full border px-5 text-center text-[14px] font-medium [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:text-[16px] outline-none transition-colors duration-150 disabled:opacity-70 ${field}`}
                 />
               </div>
               <p
                 id="lock-feedback"
                 role="status"
                 aria-live="polite"
-                className={`mt-3 whitespace-nowrap text-[12px] font-normal leading-none ${
+                className={`mt-3 max-w-[calc(100vw-48px)] whitespace-nowrap text-center text-[12px] font-normal leading-none max-md:whitespace-normal max-md:leading-snug ${
                   statusLine === 'Press Enter' ? hint : muted
                 }`}
               >

@@ -31,6 +31,25 @@ const TOOLS = [
   'TestFlight',
 ]
 
+/**
+ * One column (windows under 1100px): the sticky phone can't sit beside the text, so each section
+ * shows its own screen inline instead. Same artwork; from 1100px the sticky phone takes over.
+ */
+function InlineMockup({ src, alt }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="mx-auto mt-10 block h-auto w-[min(260px,72%)] select-none [@container(min-width:1100px)]:hidden"
+      width={390}
+      height={844}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+    />
+  )
+}
+
 export default function QaffatekContent({ uiTheme = 'light' }) {
   const T = contentTokens(uiTheme)
   const scrollRef = useRef(null)
@@ -291,15 +310,15 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
       </div>
 
       {/* ── Main Stage (starts at 02) — 3-column sticky grid ─────────────────
-           Desktop: [1fr] [400px phone] [1fr]
+           Window ≥1100px (always, on desktop): [1fr] [400px phone] [1fr]; narrower: one column
            Phone sticky: col 2, rows 1-7 (starts at 02) ── */}
-      <div className="w-full max-w-[1200px] mx-auto px-6 sm:px-8 md:px-10 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_400px_1fr] gap-x-10 items-start">
+      <div className="w-full max-w-[1200px] mx-auto px-6 sm:px-8 [@container(min-width:1100px)]:px-10 pb-24">
+        <div className="grid grid-cols-1 [@container(min-width:1100px)]:grid-cols-[1fr_400px_1fr] gap-x-10 items-start">
 
           {/* ══ STICKY PHONE — col 2, rows 1–7 (starts at 02) ═══════════════ */}
           <div
-            className="md:col-start-2 md:row-start-1 md:row-end-8 md:sticky top-0
-                       flex items-center justify-center h-screen"
+            className="[@container(min-width:1100px)]:col-start-2 [@container(min-width:1100px)]:row-start-1 [@container(min-width:1100px)]:row-end-8 [@container(min-width:1100px)]:sticky top-0
+                       hidden [@container(min-width:1100px)]:flex items-center justify-center h-screen"
             style={{ zIndex: 10 }}
           >
             <div
@@ -387,7 +406,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           {/* ══ 02. The Solution — RIGHT ══════════════════════════════════════ */}
           <section
             ref={solutionRef}
-            className="md:col-start-3 md:row-start-1 flex items-center py-24 min-h-[130vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-3 [@container(min-width:1100px)]:row-start-1 flex items-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[130vh] relative z-20"
           >
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -411,10 +430,11 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 <p className="mb-0">We then mapped the app's user flow, outlining the journey from adding players to completing a game round.</p>
                 <PdfEmbed className="mt-8" uiTheme={uiTheme} src={QaffatekUserFlowPdf} title="Qaffatek User Flow" fileName="Qaffatek_UserFlow.pdf" view="view=Fit" />
               </div>
+              <InlineMockup src={MockupQsecret} alt="Secret role assignment screen" />
             </div>
           </section>
 
-          <div className="md:col-start-3 md:row-start-2 flex items-center justify-center py-24 min-h-[85vh] relative z-20">
+          <div className="[@container(min-width:1100px)]:col-start-3 [@container(min-width:1100px)]:row-start-2 hidden [@container(min-width:1100px)]:flex items-center justify-center py-24 min-h-[85vh] relative z-20">
             <div className="pointer-events-auto flex w-full items-center justify-center">
               <img
                 src={QaffatekLogo}
@@ -435,7 +455,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           </div>
           <section
             ref={visualIdRef}
-            className="md:col-start-1 md:row-start-2 flex items-center py-24 min-h-[85vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-1 [@container(min-width:1100px)]:row-start-2 flex items-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[85vh] relative z-20"
           >
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -448,13 +468,23 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               <div className={BODY_CLS}>
                 <p className="mb-0">The visual identity draws inspiration from traditional Saudi clothing. We incorporated clothing patterns into the Arabic logo and used familiar attire, such as the Bisht and Qamis, to shape each character’s look.</p>
               </div>
+              <img
+                src={QaffatekLogo}
+                alt="Qaffatek brand mark"
+                className="mx-auto mt-10 block h-auto w-full max-w-[420px] select-none [@container(min-width:1100px)]:hidden"
+                width={1200}
+                height={400}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
             </div>
           </section>
 
           {/* ══ 03. The Bridge ═══════════════════════════════════════════════ */}
           <section
             ref={bridgeRef}
-            className="md:col-start-1 md:col-end-4 md:row-start-3 flex items-center justify-center py-24 min-h-[70vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-1 [@container(min-width:1100px)]:col-end-4 [@container(min-width:1100px)]:row-start-3 flex items-center justify-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[70vh] relative z-20"
           >
             <div className="w-full max-w-[720px] text-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -470,7 +500,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           {/* ══ 04. The Weld — RIGHT ════════════════════════════════════════ */}
           <section
             ref={weldRef}
-            className="md:col-start-3 md:row-start-4 flex items-center py-24 min-h-[130vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-3 [@container(min-width:1100px)]:row-start-4 flex items-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[130vh] relative z-20"
           >
             <div className="min-w-0">
               <p
@@ -488,13 +518,14 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               <p className={BODY_CLS}>
                 The secret suitor, whose mission is to wink at the girls without getting caught. But can he make his move without revealing himself?
               </p>
+              <InlineMockup src={MockupWeld} alt="The Weld role screen" />
             </div>
           </section>
 
           {/* ══ 05. The Bint — LEFT ═════════════════════════════════════════ */}
           <section
             ref={bintRef}
-            className="md:col-start-1 md:row-start-5 flex items-center py-24 min-h-[85vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-1 [@container(min-width:1100px)]:row-start-5 flex items-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[85vh] relative z-20"
           >
             <div className="min-w-0">
               <p
@@ -512,13 +543,14 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               <p className={BODY_CLS}>
                 The one who receives the wink and announces her engagement out loud. But can she do it without giving away who winked at her?
               </p>
+              <InlineMockup src={MockupBint} alt="The Bint role screen" />
             </div>
           </section>
 
           {/* ══ 06. The Ajouz — RIGHT ═══════════════════════════════════════ */}
           <section
             ref={ajouzRef}
-            className="md:col-start-3 md:row-start-6 flex items-center py-24 min-h-[85vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-3 [@container(min-width:1100px)]:row-start-6 flex items-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[85vh] relative z-20"
           >
             <div className="min-w-0">
               <p
@@ -536,13 +568,14 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               <p className={BODY_CLS}>
                 The protector, keeping a close eye on everyone to catch the Weld. And when she does, she shouts, "Qaffatek!"
               </p>
+              <InlineMockup src={MockupAjouz} alt="The Ajouz role screen" />
             </div>
           </section>
 
           {/* ══ 07. The Vibe & Testing — LEFT ═══════════════════════════════ */}
           <section
             ref={vibeRef}
-            className="md:col-start-1 md:row-start-7 flex items-center py-24 min-h-[85vh] relative z-20"
+            className="[@container(min-width:1100px)]:col-start-1 [@container(min-width:1100px)]:row-start-7 flex items-center py-12 [@container(min-width:1100px)]:py-24 [@container(min-width:1100px)]:min-h-[85vh] relative z-20"
           >
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -554,6 +587,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               <div className={BODY_CLS}>
                 <p className="mb-0">We tested Qaffatek the best way we knew how: by playing it with people around us. Through these casual rounds with over 30 players, we identified bugs, refined the gameplay, and saw players coming back for another round.</p>
               </div>
+              <InlineMockup src={MockupTime} alt="Time and vibe screen" />
             </div>
           </section>
 

@@ -80,7 +80,7 @@ function DockTile({
       <button
         type="button"
         aria-label={`Open ${label}`}
-        className="mos-tile relative h-[54px] w-[54px] rounded-[12px] transition-[transform] duration-500 hover:-translate-y-2 hover:scale-[1.3] focus:outline-none active:scale-100"
+        className="mos-tile relative h-[var(--mos-dock-tile)] w-[var(--mos-dock-tile)] rounded-[var(--mos-dock-radius)] transition-[transform] duration-500 hover:-translate-y-2 hover:scale-[1.3] focus:outline-none active:scale-100"
         style={{ transitionTimingFunction: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
         onClick={() => onOpen?.(id)}
       >
@@ -88,7 +88,7 @@ function DockTile({
           src={resolvedIcon}
           alt={label}
           draggable={false}
-          className={`h-full w-full rounded-[12px] ${iconFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+          className={`h-full w-full rounded-[var(--mos-dock-radius)] ${iconFit === 'contain' ? 'object-contain' : 'object-cover'}`}
           width={54}
           height={54}
           loading="lazy"
@@ -122,7 +122,7 @@ export default function Dock({
   return (
     <div
       data-glare
-      className="mos-glass mos-glare mos-dock fixed bottom-4 left-1/2 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-nowrap items-end justify-center gap-5 rounded-[22px] px-5 py-2"
+      className="mos-glass mos-glare mos-dock fixed bottom-[var(--mos-dock-bottom)] left-1/2 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-nowrap items-end justify-center gap-[var(--mos-dock-gap)] rounded-[22px] px-[var(--mos-dock-gap)] py-2"
       style={{ zIndex: 5000 }}
       onClick={(e) => e.stopPropagation()}
     >
@@ -169,7 +169,7 @@ export default function Dock({
             animate={{ opacity: 1, scaleY: 1 }}
             exit={{ opacity: 0, scaleY: 0.4 }}
             transition={{ duration: 0.2 }}
-            className="mos-divider mt-[9px] h-9 w-px shrink-0 self-start rounded-full"
+            className="mos-divider mt-[calc(var(--mos-dock-tile)/6)] h-[calc(var(--mos-dock-tile)*2/3)] w-px shrink-0 self-start rounded-full"
             role="separator"
             aria-orientation="vertical"
           />

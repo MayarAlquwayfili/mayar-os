@@ -23,7 +23,6 @@ import DraggableDesktopItem from './components/DraggableDesktopItem'
 import AdminFolderCursorTip from './components/AdminFolderCursorTip'
 import AdminNotifications from './components/AdminNotifications'
 import IdentityNameSticker from './components/IdentityNameSticker'
-import MobileEmptyState from './components/MobileEmptyState'
 import OfflineOverlay from './components/OfflineOverlay'
 import LockScreen from './components/LockScreen'
 import AboutCard from './components/AboutCard'
@@ -33,6 +32,7 @@ import FigmaFolderIcon from './assets/Admin/Figma_Folder.svg'
 import { useWindowManager } from './hooks/useWindowManager'
 import { useWindowDrag, useBlockTextSelection } from './hooks/useWindowDrag'
 import { MENU_BAR_PX, DOCK_SAFE_PX } from './constants/layout'
+import { useViewport } from './hooks/useViewport'
 import {
   MOHEETIK_TOOLS,
   RECLAB_TOOLS,
@@ -48,8 +48,6 @@ import TerminalContent from './components/TerminalContent'
 import { resetTerminalSession } from './utils/terminalSession'
 
 
-/** Viewports with `window.innerWidth <=` this value render only MobileEmptyState (no desktop shell / RECLAB grid). Includes iPad Pro 12.9" landscape (~1366px). */
-const COMPACT_LAYOUT_MAX_WIDTH_PX = 1367
 /** Desktop folder unlock stagger (CSS animation-delay only; single mount SFX on Accept) — Dock is unaffected */
 const FOLDER_REVEAL_STAGGER_S = 0.085
 const FOLDER_REVEAL_DURATION_S = 0.38
@@ -504,7 +502,7 @@ function RECLABContent({ uiTheme = 'light' }) {
           <div
             className="min-w-0 max-w-full md:max-[1179px]:col-start-1 md:max-[1179px]:row-start-1 md:max-[1179px]:row-end-4
                        min-[1180px]:col-start-2 min-[1180px]:row-start-1 min-[1180px]:row-end-4 md:sticky top-0
-                       flex items-center justify-center h-screen min-h-0 py-8 md:py-0"
+                       flex items-center justify-center md:h-screen min-h-0 py-8 md:py-0"
             style={{ zIndex: 10 }}
           >
             <div className="relative mx-auto aspect-[400/866] w-full max-w-[min(90vw,400px)] shrink-0 md:max-[1179px]:max-w-full">
@@ -512,7 +510,7 @@ function RECLABContent({ uiTheme = 'light' }) {
               <img
                 src={MockupRECLABLab}
                 alt="RECLAB Lab screen"
-                className="absolute inset-0 h-full w-full object-contain"
+                className="absolute inset-0 h-full w-full object-contain max-md:!opacity-100"
                 width={400}
                 height={866}
                 loading="lazy"
@@ -523,7 +521,7 @@ function RECLABContent({ uiTheme = 'light' }) {
               <img
                 src={MockupRECLABWinCollection}
                 alt="RECLAB Win Collection"
-                className="absolute inset-0 h-full w-full object-contain"
+                className="absolute inset-0 h-full w-full object-contain max-md:hidden"
                 width={400}
                 height={866}
                 loading="lazy"
@@ -535,6 +533,7 @@ function RECLABContent({ uiTheme = 'light' }) {
               <img
                 src={RECLABButton}
                 alt="RECLAB record button"
+                className="[@container(max-width:1179px)]:hidden"
                 width={560}
                 height={200}
                 loading="lazy"
@@ -556,6 +555,7 @@ function RECLABContent({ uiTheme = 'light' }) {
               <img
                 src={RECLABPopup}
                 alt="RECLAB randomizer popup"
+                className="[@container(max-width:1179px)]:hidden"
                 width={600}
                 height={400}
                 loading="lazy"
@@ -578,7 +578,7 @@ function RECLABContent({ uiTheme = 'light' }) {
           {/* ══ S02 — tablet col 2 row 1 · desktop col 3 ═════════════════ */}
           <section
             ref={sec2Ref}
-            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-1 min-[1180px]:col-start-3 min-[1180px]:row-start-1 flex items-center py-16 min-h-[85vh]"
+            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-1 min-[1180px]:col-start-3 min-[1180px]:row-start-1 flex items-center py-10 md:py-16 md:min-h-[85vh]"
           >
             <div className="min-w-0 w-full max-w-full break-words min-[1180px]:max-w-[min(100%,32rem)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -604,13 +604,16 @@ function RECLABContent({ uiTheme = 'light' }) {
                   recording-inspired experience and visual language.
                 </p>
               </div>
+              {/* Until the window fits the three-column stage, the floating details sit in their section */}
+              <img src={RECLABButton} alt="RECLAB record button" width={560} height={200} loading="lazy" decoding="async"
+                className="mx-auto mt-8 block h-auto w-[min(280px,80%)] drop-shadow-[0_8px_20px_rgba(0,0,0,0.12)] [@container(min-width:1180px)]:hidden" />
             </div>
           </section>
 
           {/* ══ S03 — tablet col 2 row 2 · desktop col 1 ═════════════════ */}
           <section
             ref={sec3Ref}
-            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-2 min-[1180px]:col-start-1 min-[1180px]:row-start-2 flex items-center py-16 min-h-[85vh]"
+            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-2 min-[1180px]:col-start-1 min-[1180px]:row-start-2 flex items-center py-10 md:py-16 md:min-h-[85vh]"
           >
             <div className="min-w-0 w-full max-w-full break-words">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -634,13 +637,15 @@ function RECLABContent({ uiTheme = 'light' }) {
               <p className="mt-6 text-[16px] leading-[1.8] tracking-[0.01em] font-semibold text-gray-900">
                 Every experiment deserves a record, even the ones that are still in progress.
               </p>
+              <img src={RECLABPopup} alt="RECLAB randomizer popup" width={600} height={400} loading="lazy" decoding="async"
+                className="mx-auto mt-8 block h-auto w-[min(300px,85%)] drop-shadow-[0_8px_20px_rgba(0,0,0,0.12)] [@container(min-width:1180px)]:hidden" />
             </div>
           </section>
 
           {/* ══ S04 — tablet col 2 row 3 · desktop col 3 ═════════════════ */}
           <section
             ref={sec4Ref}
-            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-3 min-[1180px]:col-start-3 min-[1180px]:row-start-3 flex items-center py-16 min-h-[85vh]"
+            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-3 min-[1180px]:col-start-3 min-[1180px]:row-start-3 flex items-center py-10 md:py-16 md:min-h-[85vh]"
           >
             <div className="min-w-0 w-full max-w-full break-words">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -660,6 +665,8 @@ function RECLABContent({ uiTheme = 'light' }) {
                   their experiments and build a collection of their own.
                 </p>
               </div>
+              <img src={MockupRECLABWinCollection} alt="RECLAB Win Collection" width={400} height={866} loading="lazy" decoding="async"
+                className="mx-auto mt-10 block h-auto w-[min(260px,72%)] md:hidden" />
             </div>
           </section>
 
@@ -685,15 +692,16 @@ function CVContent({ uiTheme = 'light' }) {
             Mayar Alquwayfili
           </h1>
           <p className="mt-1 text-[14px] italic text-gray-500">Product Designer</p>
+          {/* <wbr />: narrow windows wrap between contact items, never inside one */}
           <p className="mt-2 text-[13px] leading-relaxed text-gray-500">
             <a href="mailto:mf.alquwayfili@gmail.com" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">mf.alquwayfili@gmail.com</a>
-            &nbsp;&nbsp;·&nbsp;&nbsp;
+            &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
             <a href="tel:0554767478" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">0554767478</a>
-            &nbsp;&nbsp;·&nbsp;&nbsp;Riyadh&nbsp;&nbsp;·&nbsp;&nbsp;
+            &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />Riyadh&nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
             <a href="https://linkedin.com/in/mayar-alquwayfili-2b8214331" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">LinkedIn</a>
-            &nbsp;&nbsp;·&nbsp;&nbsp;
+            &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
             <a href="https://github.com/MayarAlquwayfili" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">GitHub</a>
-            &nbsp;&nbsp;·&nbsp;&nbsp;
+            &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
             <a href="https://mayaralquwayfili.github.io/mayar-os/" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">Portfolio</a>
           </p>
         </header>
@@ -931,6 +939,8 @@ function MacWindow({
   uiTheme = 'light',
   manualTasks,
   setManualTasks,
+  /** Small or touch screens: the window is a sheet between the menu bar and the Dock; no drag or resize. */
+  sheet = false,
 }) {
   const chrome = windowChrome(uiTheme)
 
@@ -982,14 +992,14 @@ function MacWindow({
   })
 
   const syncHoverZone = useCallback((e) => {
-    if (!windowRef.current || isMaximized || isDragging || isResizing) {
+    if (!windowRef.current || isMaximized || isDragging || isResizing || sheet) {
       setHoverZone(null)
       return
     }
     const rect = windowRef.current.getBoundingClientRect()
     const z = getResizeZone(e.clientX, e.clientY, rect)
     setHoverZone(z)
-  }, [isMaximized, isDragging, isResizing])
+  }, [isMaximized, isDragging, isResizing, sheet])
 
   useBlockTextSelection(isDragging || isResizing)
 
@@ -1121,7 +1131,7 @@ function MacWindow({
 
   const onTitleBarMouseDown = (e) => {
     onFocus?.()
-    if (e.button !== 0 || isMaximized) return
+    if (e.button !== 0 || isMaximized || sheet) return
     const el = windowRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()
@@ -1136,7 +1146,7 @@ function MacWindow({
 
   const onShellMouseDown = (e) => {
     onFocus?.()
-    if (e.button !== 0 || isMaximized) return
+    if (e.button !== 0 || isMaximized || sheet) return
     if (e.target.closest('[data-titlebar]')) return
     startResize(e)
   }
@@ -1167,7 +1177,19 @@ function MacWindow({
       ? RESIZE_CURSORS[hoverZone]
       : undefined
 
-  const windowStyle = isMaximized
+  const windowStyle = sheet
+    ? {
+        // Sheet: fills the screen with a gap that grows with it (and clears notches), from under the
+        // menu bar to above the Dock, whose height also follows the screen; "maximize" reaches the bottom.
+        left: 'max(var(--mos-sheet-gap), env(safe-area-inset-left, 0px))',
+        right: 'max(var(--mos-sheet-gap), env(safe-area-inset-right, 0px))',
+        top: `calc(${MENU_BAR_PX}px + var(--mos-sheet-gap))`,
+        bottom: isMaximized
+          ? 'max(var(--mos-sheet-gap), env(safe-area-inset-bottom, 0px))'
+          : 'calc(var(--mos-dock-reserve) + var(--mos-sheet-gap))',
+        zIndex,
+      }
+    : isMaximized
     ? {
         left: 0,
         top: MENU_BAR_PX,
@@ -1190,7 +1212,7 @@ function MacWindow({
       ref={windowRef}
       data-glare
       className={`fixed flex flex-col overflow-hidden font-sans ${chrome.shell} ${
-        isMaximized ? 'rounded-none border-t-0' : 'rounded-xl'
+        isMaximized && !sheet ? 'rounded-none border-t-0' : 'rounded-xl'
       }`}
       style={windowStyle}
       role="dialog"
@@ -1203,7 +1225,7 @@ function MacWindow({
       <div
         data-titlebar
         className={`relative flex h-11 shrink-0 select-none items-center px-4 ${chrome.titleBar} ${
-          isMaximized
+          isMaximized || sheet
             ? 'cursor-default'
             : isDragging
             ? 'cursor-grabbing'
@@ -1213,7 +1235,7 @@ function MacWindow({
         onMouseDown={onTitleBarMouseDown}
       >
         {/* Traffic lights */}
-        <div className="flex items-center gap-[7px]">
+        <div className={`flex items-center ${sheet ? 'mos-lights-touch gap-[14px]' : 'gap-[7px]'}`}>
           <button
             type="button"
             aria-label="Close window"
@@ -1243,8 +1265,9 @@ function MacWindow({
         {/* Title intentionally omitted — shown in sidebar */}
       </div>
 
+      {/* Size container: wide case-study stages follow the window's own width, not the screen's */}
       <div
-        className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-hidden ${
+        className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-hidden [container-type:inline-size] ${
           variant === 'image-preview' ? chrome.bodyImagePreview : chrome.body
         }`}
       >
@@ -1301,8 +1324,9 @@ function MacWindow({
         )}
       </div>
 
-      {/* Perimeter hit rails — sit above scroll content so 8-way resize works; SE thumb remains on top at the corner. */}
-      {!isMaximized && (
+      {/* Perimeter hit rails — sit above scroll content so 8-way resize works; SE thumb remains on top at the corner.
+          Sheets don't resize, so they get none (the rails would also block touch scrolling at the edges). */}
+      {!isMaximized && !sheet && (
         <>
           {/* Widen NW/NE grab beyond EDGE_PX without widening the full-height west/east rails. */}
           <div
@@ -1364,7 +1388,7 @@ function MacWindow({
       )}
 
       {/* SE corner resize handle — above in-window content (e.g. z-20 media) so it always receives pointer events */}
-      {!isMaximized && (
+      {!isMaximized && !sheet && (
         <div
           aria-hidden
           className="pointer-events-auto absolute bottom-0 right-0 h-4 w-4 cursor-se-resize"
@@ -1394,6 +1418,8 @@ function DraggableFolder({
   uiTheme = 'light',
   unlockNonce = 0,
   unlockAnimationDelayMs = 0,
+  /** Flow layout (below the desktop breakpoint): placed by the grid, no dragging, a single tap opens. */
+  flow = false,
 }) {
   const [position, setPosition] = useState({ x: initialX, y: initialY })
   const [isDragging, setIsDragging] = useState(false)
@@ -1476,7 +1502,7 @@ function DraggableFolder({
   }, [isDragging, onPositionChange])
 
   const onMouseDown = (e) => {
-    if (e.button !== 0) return
+    if (e.button !== 0 || flow) return
     e.stopPropagation()
     onSelect()
 
@@ -1494,6 +1520,10 @@ function DraggableFolder({
 
   const onClick = (e) => {
     e.stopPropagation()
+    if (flow) {
+      onSelect()
+      onDoubleClick()
+    }
   }
 
   const handleDoubleClick = (e) => {
@@ -1514,9 +1544,8 @@ function DraggableFolder({
     <div
       ref={rootRef}
       style={{
-        position: 'absolute',
-        left: position.x,
-        top: position.y,
+        // Flow layout: the desktop grid places the folder (index.css .mos-desk-flow).
+        ...(flow ? { position: 'relative' } : { position: 'absolute', left: position.x, top: position.y }),
         ...(unlockNonce > 0 ? { animationDelay: `${unlockAnimationDelayMs}ms` } : {}),
       }}
       className={unlockNonce > 0 ? 'desktop-folder-unlock-pop' : undefined}
@@ -1527,7 +1556,7 @@ function DraggableFolder({
         aria-label={`Folder ${id}: ${title}`}
         wrapperClassName={`${DESKTOP_ITEM_FRAME_BASE} ${
           !isDragging ? DESKTOP_ITEM_FRAME_IDLE_TRANSITION : ''
-        } cursor-grab select-none active:cursor-grabbing ${desktopItemSelectionClass(
+        } ${flow ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} select-none ${desktopItemSelectionClass(
           isSelected,
         )}`}
         onMouseDown={onMouseDown}
@@ -1712,16 +1741,18 @@ export default function App() {
     setUiTheme((t) => (t === 'light' ? 'dark' : 'light'))
   }, [])
 
-  const [isCompactLayout, setIsCompactLayout] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= COMPACT_LAYOUT_MAX_WIDTH_PX : false,
-  )
-
-  useEffect(() => {
-    const apply = () => setIsCompactLayout(window.innerWidth <= COMPACT_LAYOUT_MAX_WIDTH_PX)
-    apply()
-    window.addEventListener('resize', apply)
-    return () => window.removeEventListener('resize', apply)
-  }, [])
+  /** One adaptive model for every screen: flow grid below the desktop breakpoint, sheets on small/touch screens. */
+  const { flow: deskFlow, sheets: sheetWindows } = useViewport()
+  // Free placement is computed for the viewport it starts in. Coming out of the flow grid (a window
+  // widened, a tablet rotated), lay the desktop out afresh for the new size; nothing was dragged in flow.
+  const [placedFlow, setPlacedFlow] = useState(deskFlow)
+  if (placedFlow !== deskFlow) {
+    setPlacedFlow(deskFlow)
+    if (!deskFlow) {
+      setFolderPositions(getInitialFolderPositions())
+      setAdminLayout(getInitialAdminLayout())
+    }
+  }
 
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
@@ -1772,7 +1803,7 @@ export default function App() {
 
   /** ⌘K / Ctrl+K opens the Terminal, or focuses it if it is already open (never a duplicate). */
   useEffect(() => {
-    if (isLocked || isCompactLayout) return undefined
+    if (isLocked) return undefined
     const onKey = (e) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
       if (e.key !== 'k' && e.key !== 'K') return
@@ -1782,7 +1813,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isLocked, isCompactLayout, openOrFocusWindow])
+  }, [isLocked, openOrFocusWindow])
 
   const handleAdminAccept = useCallback(() => {
     if (adminFlow !== 'waiting_accept') return
@@ -1800,15 +1831,6 @@ export default function App() {
     }, ACCEPT_LOADING_MS)
     timeoutsRef.current.push(t)
   }, [adminFlow, clearAdminTimers, openOrFocusWindow])
-
-  if (isCompactLayout) {
-    return (
-      <>
-        <OfflineOverlay visible={isOffline} uiTheme={uiTheme} />
-        <MobileEmptyState uiTheme={uiTheme} />
-      </>
-    )
-  }
 
   return (
     <div
@@ -1843,18 +1865,21 @@ export default function App() {
 
       <main
         inert={isLocked}
-        className="absolute inset-x-0 bottom-0 top-7 z-0 min-h-0 min-w-0 overflow-hidden"
+        className={`absolute inset-x-0 bottom-0 top-7 z-0 min-h-0 min-w-0 ${
+          deskFlow ? 'mos-desk-flow overflow-x-hidden overflow-y-auto overscroll-y-contain' : 'overflow-hidden'
+        }`}
         onClick={() => setSelectedDesktopItemId(null)}
       >
         <DraggableDesktopItem
           initialX={adminLayout.identitySticker.x}
           initialY={adminLayout.identitySticker.y}
           onPositionChange={handleIdentityStickerPos}
+          flow={deskFlow}
           onCleanClick={
             adminFlow === 'idle' ? () => setAdminFlow('triggering_notifications') : undefined
           }
           onInteract={() => setSelectedDesktopItemId(null)}
-          className="z-[1] cursor-pointer active:cursor-grabbing"
+          className={`z-[1] cursor-pointer ${deskFlow ? 'mos-flow-logo' : 'active:cursor-grabbing'}`}
           draggingClassName="cursor-grabbing"
         >
           <div
@@ -1878,7 +1903,8 @@ export default function App() {
               initialX={adminLayout.notion.x}
               initialY={adminLayout.notion.y}
               onPositionChange={handleAdminNotionPos}
-              className="z-[1] cursor-grab active:cursor-grabbing"
+              flow={deskFlow}
+              className={`z-[1] ${deskFlow ? 'mos-flow-late' : 'cursor-grab active:cursor-grabbing'}`}
               draggingClassName="cursor-grabbing"
             >
               <AdminFolderCursorTip label="it's all documented." uiTheme={uiTheme}>
@@ -1916,7 +1942,8 @@ export default function App() {
               initialX={adminLayout.v60.x}
               initialY={adminLayout.v60.y}
               onPositionChange={handleAdminV60Pos}
-              className="z-[1] cursor-grab active:cursor-grabbing"
+              flow={deskFlow}
+              className={`z-[1] ${deskFlow ? 'mos-flow-late' : 'cursor-grab active:cursor-grabbing'}`}
               draggingClassName="cursor-grabbing"
             >
               <AdminFolderCursorTip label="trust the process." uiTheme={uiTheme}>
@@ -1954,7 +1981,8 @@ export default function App() {
               initialX={adminLayout.figma.x}
               initialY={adminLayout.figma.y}
               onPositionChange={handleAdminFigmaPos}
-              className="z-[1] cursor-grab active:cursor-grabbing"
+              flow={deskFlow}
+              className={`z-[1] ${deskFlow ? 'mos-flow-late' : 'cursor-grab active:cursor-grabbing'}`}
               draggingClassName="cursor-grabbing"
             >
               <AdminFolderCursorTip label="pixel-perfect." uiTheme={uiTheme}>
@@ -2000,6 +2028,7 @@ export default function App() {
             cursorTipLabel={folder.cursorTipLabel}
             initialX={folderPositions[folder.id]?.x ?? folder.x}
             initialY={folderPositions[folder.id]?.y ?? folder.y}
+            flow={deskFlow}
             isSelected={selectedDesktopItemId === folder.id}
             onSelect={() => setSelectedDesktopItemId(folder.id)}
             onDoubleClick={() => openOrFocusWindow(folder.windowTitle ?? folder.title)}
@@ -2030,6 +2059,7 @@ export default function App() {
               onMinimize={() => minimizeWindow(win.id)}
               onFocus={() => bringToFront(win.id)}
               openOrFocusWindow={openOrFocusWindow}
+              sheet={sheetWindows}
               manualTasks={win.title === 'How to Work with Me' ? manualTasks : undefined}
               setManualTasks={win.title === 'How to Work with Me' ? setManualTasks : undefined}
             />
