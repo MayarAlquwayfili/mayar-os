@@ -3,17 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/mayar-os/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Silkscreen&display=swap"
       rel="stylesheet"
     />
     <title>Mayar OS</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script type="module" crossorigin src="/mayar-os/assets/index-DE9k76vS.js"></script>
-    <link rel="stylesheet" crossorigin href="/mayar-os/assets/index-Bs9w_oI5.css">
+    <script>
+      /* Pixel Pop: expose the palette tokens (defined once in src/index.css :root) as Tailwind colours. */
+      ;(function () {
+        var mos = function (n) {
+          return 'color-mix(in srgb, var(--color-mos-' + n + ') calc(<alpha-value> * 100%), transparent)'
+        }
+        var names = ['paper', 'mist', 'surface', 'ink', 'slate', 'night', 'night-2', 'raised', 'ash', 'accent', 'accent-night', 'periwinkle', 'tomato', 'lime', 'butter', 'dusk', 'on-accent', 'on-accent-night', 'accent-text', 'amber', 'glow-night', 'glow', 'signature', 'signature-night', 'protocol', 'protocol-night', 'term-path', 'term-path-night', 'term-hi', 'term-hi-night']
+        var colors = {}
+        names.forEach(function (n) { colors[n] = mos(n) })
+        tailwind.config = { theme: { extend: { colors: { mos: colors } } } }
+      })()
+    </script>
+    <script type="module" crossorigin src="/mayar-os/assets/index-BdY0X920.js"></script>
+    <link rel="stylesheet" crossorigin href="/mayar-os/assets/index-CKppUOCf.css">
   </head>
   <body>
     <div id="root"></div>

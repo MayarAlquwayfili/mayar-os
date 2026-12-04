@@ -1,6 +1,6 @@
 <svg width="157" height="124" viewBox="0 0 157 124" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_d_248_1789)">
-<path d="M49.6924 0.000976562L55.2588 10.333H148.009C152.427 10.333 156.009 13.9149 156.009 18.333V38.5C156.009 42.9183 152.427 46.5 148.009 46.5H9.00879C4.59051 46.5 1.00879 42.9183 1.00879 38.5V31.3369C1.00417 31.2253 1 31.1127 1 31V4.00391C1.00026 1.79514 2.79118 0.0041222 5 0.00390625L49.6914 0L49.6924 0.000976562Z" fill="#82ADB5"/>
+<path d="M49.6924 0.000976562L55.2588 10.333H148.009C152.427 10.333 156.009 13.9149 156.009 18.333V38.5C156.009 42.9183 152.427 46.5 148.009 46.5H9.00879C4.59051 46.5 1.00879 42.9183 1.00879 38.5V31.3369C1.00417 31.2253 1 31.1127 1 31V4.00391C1.00026 1.79514 2.79118 0.0041222 5 0.00390625L49.6914 0L49.6924 0.000976562Z" fill="#FDBD08"/>
 <rect x="8.75879" y="18.0835" width="139.5" height="10.3333" rx="2" fill="#F9F9F7"/>
 </g>
 <rect x="1" y="22.5" width="155.009" height="100.75" rx="8" fill="url(#paint0_linear_248_1789)"/>
@@ -106,8 +106,8 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_248_1789" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_248_1789" x1="78.5044" y1="22.5" x2="78.5044" y2="123.25" gradientUnits="userSpaceOnUse">
-<stop stop-color="#ACDEE7"/>
-<stop offset="1" stop-color="#82ADB5"/>
+<stop stop-color="#FFF25C"/>
+<stop offset="1" stop-color="#FDBD08"/>
 </linearGradient>
 <clipPath id="clip0_248_1789">
 <rect width="86" height="87" fill="white" transform="translate(36 29.5)"/>
