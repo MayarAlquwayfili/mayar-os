@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion'
 
 /**
- * Shared scroll-reveal presets (framer-motion `whileInView`), first used by the
- * Digital Payments Research case study. Reveals play once when they enter view.
+ * Shared scroll-reveal presets (framer-motion `whileInView`). Reveals play once when they enter view.
  */
 const EASE = [0.22, 1, 0.36, 1]
 

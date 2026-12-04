@@ -8,18 +8,14 @@ export default function AdminNotifications({ uiTheme = 'light', items, adminFlow
   const isDark = uiTheme === 'dark'
   const accent = accentTokens(uiTheme)
 
-  const cardClassName = [
-    'pointer-events-auto w-80 rounded-2xl border px-5 py-5 backdrop-blur-md',
-    isDark
-      ? 'bg-[#1D1D1F] border-white/20 shadow-2xl'
-      : 'bg-[#F9F9F7] border-gray-100 shadow-xl',
-  ].join(' ')
+  // Glass fill, blur, rim and shadow come from .mos-card-glass in src/index.css.
+  const cardClassName = 'mos-card-glass pointer-events-auto w-80 rounded-2xl border px-5 py-5'
 
-  const headerMuted = isDark ? 'text-gray-300' : 'text-[#23262D]/75'
-  const bodyText = isDark ? 'text-[#F9F9F7]' : 'text-[#23262D]'
+  const headerMuted = isDark ? 'text-mos-ash' : 'text-mos-slate'
+  const bodyText = isDark ? 'text-mos-paper' : 'text-mos-ink'
 
-  /** Light: light label on #82ADB5 (reads with frosted glass). Dark: charcoal on #ACDEE7 per accentTokens. */
-  const btnText = isDark ? accent.textOnAccent : 'text-white'
+  /** Black on hot pink (5.4:1) in both themes, per accentTokens. */
+  const btnText = accent.textOnAccent
   const btnBase =
     `inline-flex min-h-[40px] w-full min-w-[6.5rem] items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-all border border-transparent ${btnText}`
   const btnIdle = [accent.btnSolid, 'hover:brightness-110 active:brightness-95'].join(' ')
@@ -30,12 +26,12 @@ export default function AdminNotifications({ uiTheme = 'light', items, adminFlow
   /** Same fill as Accept — spinner rings sit on solid tint so light-mode white isn’t lost on the wallpaper. */
   const loadingSlotClass = [
     actionSlotClass,
-    isDark ? 'bg-[#ACDEE7]' : 'bg-[#82ADB5]',
+    isDark ? 'bg-mos-accent-night' : 'bg-mos-accent',
   ].join(' ')
 
   const spinnerCls = [
     'box-border inline-block h-5 w-5 min-h-[20px] min-w-[20px] shrink-0 animate-spin rounded-full border-2 border-solid',
-    isDark ? 'border-[#23262D]/35 border-t-[#23262D]' : 'border-white/45 border-t-white',
+    isDark ? 'border-mos-on-accent-night/35 border-t-mos-on-accent-night' : 'border-mos-on-accent/45 border-t-mos-on-accent',
   ].join(' ')
 
   useEffect(() => {

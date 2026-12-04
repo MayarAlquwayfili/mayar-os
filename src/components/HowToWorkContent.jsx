@@ -86,10 +86,10 @@ const ManualTaskRow = memo(function ManualTaskRow({
 function HowToWorkContent({ uiTheme = 'light', items, onSetItems }) {
   const T = contentTokens(uiTheme)
   const accentHex = T.contentAccentHex
-  const titleActive = uiTheme === 'dark' ? '#F9F9F7' : '#1c1c1e'
-  const captionActive = uiTheme === 'dark' ? 'rgba(249,249,247,0.72)' : '#636366'
-  const mutedDone = uiTheme === 'dark' ? 'rgba(249,249,247,0.42)' : '#aeaeb2'
-  const subtitleMuted = uiTheme === 'dark' ? 'rgba(249,249,247,0.55)' : '#8e8e93'
+  const titleActive = uiTheme === 'dark' ? '#F0F0F0' : '#1c1c1e'
+  const captionActive = uiTheme === 'dark' ? 'rgba(240,240,240,0.72)' : '#636366'
+  const mutedDone = uiTheme === 'dark' ? 'rgba(240,240,240,0.42)' : '#aeaeb2'
+  const subtitleMuted = uiTheme === 'dark' ? 'rgba(240,240,240,0.55)' : '#8e8e93'
 
   const sortedItems = useMemo(() => sortManualTasks(items), [items])
 

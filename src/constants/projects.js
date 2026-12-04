@@ -1,7 +1,7 @@
-import SideBFolderIcon from '../assets/SideBFolder.svg'
-import BrwchaFolderIcon from '../assets/BrwchaFolder.svg'
-import PayFolderIcon from '../assets/PayFolder.svg'
-import PdfFloderIcon from '../assets/PdfFloder.svg'
+import SideBFolderIcon from '../assets/pixel/SideBFolder.svg'
+import BrwchaFolderIcon from '../assets/pixel/BrwchaFolder.svg'
+import PdfFloderIcon from '../assets/pixel/PdfFloder.svg'
+
 
 // ─── Tool stacks ──────────────────────────────────────────────────────────────
 
@@ -55,24 +55,6 @@ export const SIDE_B_ALBUM_IMAGES = {
   brewcha: brewcha_b_images,
 }
 
-// ─── Lab window — nested projects (double-click opens `openWindowTitle` in App) ─
-
-export const LAB_FOLDER_CONTENTS = [
-  {
-    id: 'brewcha',
-    title: 'Brewcha',
-    openWindowTitle: 'Brewcha',
-    icon: 'brewcha',
-  },
-  {
-    id: 'cash-obsolete-research',
-    title: 'Digital Payments Research',
-    subtitle: 'Research Project',
-    openWindowTitle: 'cash-obsolete-research',
-    icon: 'folder',
-  },
-]
-
 // ─── Organic desktop placement (percent → safe rect below menu / above dock) ─
 
 /** Mirrors App shell geometry — desktop icons clamp inside this footprint. */
@@ -107,7 +89,6 @@ export function getOrganicDesktopFolderPositions(vw, vh) {
     'side-b': desktopXYFromPercent(61, 13, vw, vh),
     cv: desktopXYFromPercent(31, 27, vw, vh),
     brewcha: desktopXYFromPercent(10, 49, vw, vh),
-    'cash-obsolete-research': desktopXYFromPercent(16, 69, vw, vh),
   }
 }
 
@@ -141,15 +122,6 @@ export const DESKTOP_FOLDERS = [
     cursorTipLabel: 'Matcha & V60 Workshop',
     x: 107,
     y: 296,
-  },
-  {
-    id: 'cash-obsolete-research',
-    title: 'Digital Payments Research',
-    windowTitle: 'cash-obsolete-research',
-    icon: PayFolderIcon,
-    cursorTipLabel: 'Economics Research',
-    x: 171,
-    y: 406,
   },
   {
     id: 'cv',

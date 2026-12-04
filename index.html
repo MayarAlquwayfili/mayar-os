@@ -7,11 +7,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Silkscreen&display=swap"
       rel="stylesheet"
     />
     <title>Mayar OS</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      /* Pixel Pop: expose the palette tokens (defined once in src/index.css :root) as Tailwind colours. */
+      ;(function () {
+        var mos = function (n) {
+          return 'color-mix(in srgb, var(--color-mos-' + n + ') calc(<alpha-value> * 100%), transparent)'
+        }
+        var names = ['paper', 'mist', 'surface', 'ink', 'slate', 'night', 'night-2', 'raised', 'ash', 'accent', 'accent-night', 'periwinkle', 'tomato', 'lime', 'butter', 'dusk', 'on-accent', 'on-accent-night', 'accent-text', 'amber', 'glow-night', 'glow', 'signature', 'signature-night', 'protocol', 'protocol-night', 'term-path', 'term-path-night', 'term-hi', 'term-hi-night']
+        var colors = {}
+        names.forEach(function (n) { colors[n] = mos(n) })
+        tailwind.config = { theme: { extend: { colors: { mos: colors } } } }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

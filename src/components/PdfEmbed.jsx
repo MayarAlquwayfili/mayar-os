@@ -74,7 +74,7 @@ export default function PdfEmbed({
           {open && (
             <motion.div
               key="pdf-modal"
-              className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-6 backdrop-blur-sm"
+              className="fixed inset-0 z-[10000] flex items-center justify-center p-6 mos-scrim"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

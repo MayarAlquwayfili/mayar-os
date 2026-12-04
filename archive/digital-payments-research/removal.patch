@@ -1,0 +1,97 @@
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -15,7 +15,6 @@
+ import BrewchaContent from './components/BrewchaContent'
+ import CreativeLabFolderContent from './components/CreativeLabFolderContent'
+ import SideBFolderContent from './components/SideBFolderContent'
+-import CashResearchContent from './components/CashResearchContent'
+ import SideBAlbumContent from './components/SideBAlbumContent'
+ import ImagePreviewContent from './components/ImagePreviewContent'
+ import HowToWorkContent from './components/HowToWorkContent'
+@@ -903,7 +902,6 @@
+   Suhail: { w: 1200, h: 720, centered: true },
+   Qaffatek: { w: 1400, h: 750, centered: true },
+   RECLAB: { w: 1400, h: 750, centered: true },
+-  'cash-obsolete-research': { w: 1080, h: 800, centered: true },
+   'Side B': { w: 960, h: 640, centered: true },
+   SIDE_B_ALBUM: { w: 720, h: 520, centered: true },
+   IMAGE_PREVIEW: { w: 820, h: 680, centered: true },
+@@ -1335,8 +1333,6 @@
+           <QaffatekContent uiTheme={uiTheme} />
+         ) : title === 'Lab' ? (
+           <CreativeLabFolderContent uiTheme={uiTheme} onOpenProject={openOrFocusWindow} />
+-        ) : title === 'cash-obsolete-research' ? (
+-          <CashResearchContent uiTheme={uiTheme} />
+         ) : title === 'Side B' ? (
+           <SideBFolderContent uiTheme={uiTheme} />
+         ) : title === 'Brewcha' ? (
+--- a/src/constants/projects.js
++++ b/src/constants/projects.js
+@@ -1,6 +1,5 @@
+ import SideBFolderIcon from '../assets/SideBFolder.svg'
+ import BrwchaFolderIcon from '../assets/BrwchaFolder.svg'
+-import PayFolderIcon from '../assets/PayFolder.svg'
+ import PdfFloderIcon from '../assets/PdfFloder.svg'
+ 
+ // ─── Tool stacks ──────────────────────────────────────────────────────────────
+@@ -64,13 +63,6 @@
+     openWindowTitle: 'Brewcha',
+     icon: 'brewcha',
+   },
+-  {
+-    id: 'cash-obsolete-research',
+-    title: 'Digital Payments Research',
+-    subtitle: 'Research Project',
+-    openWindowTitle: 'cash-obsolete-research',
+-    icon: 'folder',
+-  },
+ ]
+ 
+ // ─── Organic desktop placement (percent → safe rect below menu / above dock) ─
+@@ -107,7 +99,6 @@
+     'side-b': desktopXYFromPercent(61, 13, vw, vh),
+     cv: desktopXYFromPercent(31, 27, vw, vh),
+     brewcha: desktopXYFromPercent(10, 49, vw, vh),
+-    'cash-obsolete-research': desktopXYFromPercent(16, 69, vw, vh),
+   }
+ }
+ 
+@@ -143,15 +134,6 @@
+     y: 296,
+   },
+   {
+-    id: 'cash-obsolete-research',
+-    title: 'Digital Payments Research',
+-    windowTitle: 'cash-obsolete-research',
+-    icon: PayFolderIcon,
+-    cursorTipLabel: 'Economics Research',
+-    x: 171,
+-    y: 406,
+-  },
+-  {
+     id: 'cv',
+     title: 'Mayar_Alquwayfili_CV.pdf',
+     windowTitle: 'Preview — Mayar_Alquwayfili_CV.pdf',
+--- a/src/components/Reveal.jsx
++++ b/src/components/Reveal.jsx
+@@ -1,8 +1,7 @@
+ import { motion } from 'framer-motion'
+ 
+ /**
+- * Shared scroll-reveal presets (framer-motion `whileInView`), first used by the
+- * Digital Payments Research case study. Reveals play once when they enter view.
++ * Shared scroll-reveal presets (framer-motion `whileInView`). Reveals play once when they enter view.
+  */
+ const EASE = [0.22, 1, 0.36, 1]
+ 
+--- a/src/components/CreativeLabFolderContent.jsx
++++ b/src/components/CreativeLabFolderContent.jsx
+@@ -5,7 +5,7 @@
+ import { contentTokens } from '../utils/windowContentTheme'
+ 
+ /**
+- * Lab folder — nested project launchers (Brewcha, research, …).
++ * Lab folder — nested project launchers (Brewcha, …).
+  */
+ export default function CreativeLabFolderContent({ onOpenProject, uiTheme = 'light' }) {
+   const rootRef = useRef(null)

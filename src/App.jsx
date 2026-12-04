@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
-import FolderIcon from './assets/Folder.svg'
+import { AnimatePresence } from 'framer-motion'
+import FolderIcon from './assets/pixel/Folder.svg'
 import AppIconMoheetik from './assets/Moheetik/AppIconMoheetik.svg'
 import AppIconRECLAB from './assets/RECLAB/AppIconRECLAB.svg'
 import MockupRECLABLab from './assets/RECLAB/MockupLab.svg'
@@ -12,9 +13,7 @@ import MockupMoheetik03 from './assets/Moheetik/MockupMoheetik03.svg'
 import Dock from './components/Dock'
 import TopStatusBar from './components/TopStatusBar'
 import BrewchaContent from './components/BrewchaContent'
-import CreativeLabFolderContent from './components/CreativeLabFolderContent'
 import SideBFolderContent from './components/SideBFolderContent'
-import CashResearchContent from './components/CashResearchContent'
 import SideBAlbumContent from './components/SideBAlbumContent'
 import ImagePreviewContent from './components/ImagePreviewContent'
 import HowToWorkContent from './components/HowToWorkContent'
@@ -26,10 +25,14 @@ import AdminNotifications from './components/AdminNotifications'
 import IdentityNameSticker from './components/IdentityNameSticker'
 import MobileEmptyState from './components/MobileEmptyState'
 import OfflineOverlay from './components/OfflineOverlay'
+import LockScreen from './components/LockScreen'
+import AboutCard from './components/AboutCard'
 import NotionFolderIcon from './assets/Admin/Notion_Folder.svg'
 import V60FolderIcon from './assets/Admin/V60_Folder.svg'
 import FigmaFolderIcon from './assets/Admin/Figma_Folder.svg'
 import { useWindowManager } from './hooks/useWindowManager'
+import { useWindowDrag, useBlockTextSelection } from './hooks/useWindowDrag'
+import { MENU_BAR_PX, DOCK_SAFE_PX } from './constants/layout'
 import {
   MOHEETIK_TOOLS,
   RECLAB_TOOLS,
@@ -41,8 +44,10 @@ import { INITIAL_MANUAL_TASKS } from './constants/manualTasks'
 import { windowChrome, contentTokens } from './utils/windowContentTheme'
 import { playDesktopDropSfx, preloadDesktopMountSfx } from './utils/desktopDropSfx'
 import { getNotificationSfx } from './utils/notificationSfx'
+import TerminalContent from './components/TerminalContent'
+import { resetTerminalSession } from './utils/terminalSession'
 
-const MENU_BAR_PX = 28
+
 /** Viewports with `window.innerWidth <=` this value render only MobileEmptyState (no desktop shell / RECLAB grid). Includes iPad Pro 12.9" landscape (~1366px). */
 const COMPACT_LAYOUT_MAX_WIDTH_PX = 1367
 /** Desktop folder unlock stagger (CSS animation-delay only; single mount SFX on Accept) — Dock is unaffected */
@@ -55,8 +60,6 @@ const ACCEPT_LOADING_MS = 2000
 /** Delay after reveal before opening Manual (last folder stagger + pop + buffer). */
 const MANUAL_OPEN_AFTER_FOLDER_REVEAL_MS =
   (DESKTOP_FOLDERS.length - 1) * FOLDER_REVEAL_STAGGER_MS + FOLDER_REVEAL_DURATION_MS + 120
-// Dock: bottom-4 (16px) + py-2 (16px) + icon (54px) + dot gap + dot = ~96px clearance
-const DOCK_SAFE_PX = 96
 
 /** Post-admin-flow desktop items — share selection state with standard folders. */
 const DESKTOP_ITEM_FRAME_BASE =
@@ -66,8 +69,8 @@ const DESKTOP_ITEM_FRAME_IDLE_TRANSITION = 'transition-all duration-200'
 
 function desktopItemSelectionClass(isSelected) {
   return isSelected
-    ? 'border-[#FEF0BC]/45 bg-[#FEF0BC]/35 hover:bg-[#FEF0BC]/40'
-    : 'border-transparent bg-transparent hover:border-transparent hover:bg-[#FEF0BC]/40'
+    ? 'mos-desk-item mos-desk-selected' // glass lens fill: .mos-desk-selected in src/index.css
+    : 'mos-desk-item border-transparent' // hover fill: .mos-desk-item:hover in src/index.css
 }
 const EDGE_PX = 10
 /** Wider horizontal hit for NW/NE and north rail; keep ≤ title bar left padding so traffic lights stay clear. */
@@ -681,67 +684,55 @@ function CVContent({ uiTheme = 'light' }) {
           <h1 className="text-[20px] font-bold tracking-tight text-gray-900 sm:text-[23px] md:text-[26px]">
             Mayar Alquwayfili
           </h1>
+          <p className="mt-1 text-[14px] italic text-gray-500">Product Designer</p>
           <p className="mt-2 text-[13px] leading-relaxed text-gray-500">
-            Riyadh&nbsp;&nbsp;·&nbsp;&nbsp;
             <a href="mailto:mf.alquwayfili@gmail.com" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">mf.alquwayfili@gmail.com</a>
-            &nbsp;&nbsp;·&nbsp;&nbsp;054767478&nbsp;&nbsp;·&nbsp;&nbsp;
+            &nbsp;&nbsp;·&nbsp;&nbsp;
+            <a href="tel:0554767478" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">0554767478</a>
+            &nbsp;&nbsp;·&nbsp;&nbsp;Riyadh&nbsp;&nbsp;·&nbsp;&nbsp;
+            <a href="https://linkedin.com/in/mayar-alquwayfili-2b8214331" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">LinkedIn</a>
+            &nbsp;&nbsp;·&nbsp;&nbsp;
             <a href="https://github.com/MayarAlquwayfili" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">GitHub</a>
             &nbsp;&nbsp;·&nbsp;&nbsp;
-            <a href="https://www.linkedin.com/in/mayar-alquwayfili/" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">LinkedIn</a>
-            &nbsp;&nbsp;·&nbsp;&nbsp;
-            <a href="https://www.behance.net/mayaralquway" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">Behance</a>
+            <a href="https://mayaralquwayfili.github.io/mayar-os/" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">Portfolio</a>
           </p>
         </header>
 
         {/* ── Profile ── */}
         <Section title="Profile">
           <p className="text-[13.5px] leading-7 text-gray-700">
-          Economics senior and Apple Developer Academy alumna focused on building user-centered digital products. I combine business strategy, product thinking, UI/UX design, and technical implementation to turn ideas into impactful products from concept to launch.
+          Product Designer and Apple Developer Academy alumna with a background in economics and iOS development. Experienced in designing digital products, with a focus on UX/UI design, user research, prototyping, and design systems. Brings a technical perspective to product design, connecting design decisions with implementation.
           </p>
-        </Section>
-
-        {/* ── Apple Developer Academy (separate from university education) ── */}
-        <Section title="Apple Developer Academy">
-          <CVEntry
-            bulletBeforeAccent={bulletDot}
-            title="Apple Developer Academy at TUWAIQ"
-            meta="Education Scholarship"
-            date="Aug 2025 – Jun 2026"
-          />
         </Section>
 
         {/* ── Education ── */}
         <Section title="Education">
           <CVEntry
             bulletBeforeAccent={bulletDot}
+            title="Apple Developer Academy at TUWAIQ"
+            meta="Education Scholarship"
+            date="Aug 2025 – Jun 2026"
+          />
+          <CVEntry
+            bulletBeforeAccent={bulletDot}
             title="Princess Nourah Bint Abdulrahman University"
             meta="Bachelor's degree, Economics"
-            date="2022 – Present"
+            date="2022 – Dec 2026"
           />
         </Section>
 
         {/* ── Projects ── */}
         <Section title="Projects">
-        <CVEntry
+          <CVEntry
             bulletBeforeAccent={bulletDot}
             title="Suhail — Apple Developer Academy"
             titleHref="https://apps.apple.com/app/suhail/id6775820204"
             meta="Product Designer"
             date="Mar 2026 – Present"
             bullets={[
-              'Designed an iOS safety app to preserve critical trip details and alert emergency contacts, bridging the information gap to accelerate desert rescue missions.',
-              'Built a scalable design system utilizing advanced Figma components to ensure a consistent UI.',
-              'Showcased the project on stage at the Apple Developer Academy graduation.',
-            ]}
-          />
-          <CVEntry
-            bulletBeforeAccent={bulletDot}
-            title="RECLAB App — Personal Project"
-            meta="Product Designer & iOS Developer"
-            date="Jan 2026 – Present"
-            bullets={[
-              'Developed an iOS personal-logging app for multipotentialites to document and track diverse experiments.',
-              'Designed a clean, native card-based UI in Figma, turning the initial concept into a fully functional application.',
+              "Designed an iOS desert safety app that prepares trip details in advance, preserves the user's last-known location, and automatically alerts emergency contacts when a trip becomes overdue and the user loses network connectivity.",
+              'Created the app’s visual identity and built a design system in Figma, featuring advanced reusable components.',
+              'Selected to present the project on stage at the Apple Developer Academy graduation.',
             ]}
           />
           <CVEntry
@@ -751,9 +742,20 @@ function CVContent({ uiTheme = 'light' }) {
             meta="Product Designer & iOS Developer"
             date="Sep 2025 – Mar 2026"
             bullets={[
-              'Launched an iOS game to the App Store, transforming a traditional paper game into a digital experience.',
-              'Built with SwiftUI and MVVM architecture, implementing improvements based on beta user feedback.',
-              'Designed a Figma interface for instant role assignment and focus on real-world interaction.',
+              'Launched an iOS game on the App Store, transforming a traditional paper-based game into a seamless digital experience.',
+              'Developed the app using SwiftUI and MVVM architecture, refining the experience through TestFlight beta feedback.',
+              'Designed the interface in Figma, allowing players to quickly understand their roles and focus on real-world interaction.',
+              'Achieved nearly 1K first-time downloads on the App Store by November 2026.',
+            ]}
+          />
+          <CVEntry
+            bulletBeforeAccent={bulletDot}
+            title="RECLAB App — Personal Project"
+            meta="Product Designer & iOS Developer"
+            date="Jan 2026 – Feb 2026"
+            bullets={[
+              'Developed an iOS personal-logging app for multipotentialites to document and track their diverse interests and experiments.',
+              'Designed a native, card-based interface in Figma and implemented it using SwiftUI.',
             ]}
           />
           <CVEntry
@@ -762,31 +764,9 @@ function CVContent({ uiTheme = 'light' }) {
             meta="Lead iOS Developer & Product Designer"
             date="Nov 2025 – Jan 2026"
             bullets={[
-              'Developed an assistive app for visually impaired users using real-time Arabic audio and haptic feedback.',
-              'Engineered a custom Core ML model to detect doors and stairs, surpassing standard model limitations.',
-              'Showcased the functional MVP at the Authority for People with Disability (APD) to validate the solution with users.',
-            ]}
-          />
-          <CVEntry
-            bulletBeforeAccent={bulletDot}
-            title="Brewcha Studio — Entrepreneurship Project"
-            meta="Product Manager & Designer"
-            date="Sep 2025 – Nov 2025"
-            bullets={[
-              'Led the end-to-end development of a DIY beverage workshop, managing the strategic vision and final report coordination.',
-              'Designed brand identity and Figma prototypes for packaging, stickers, and cards.',
-              'Executed a live prototype workshop, directing team roles and operations to validate the business model through user feedback.',
-            ]}
-          />
-          <CVEntry
-            bulletBeforeAccent={bulletDot}
-            title="Digital Payments Impact on Korean SMEs — Research"
-            meta="Independent Researcher"
-            date="Sep 2025 – Nov 2025"
-            bullets={[
-              'Analyzed 10 years of Korean macroeconomic data using R to measure SME survival rates.',
-              'Developed Multiple Linear Regression and EFA models to evaluate financial trends.',
-              'Identified that a hybrid payment ecosystem significantly reduces operational risks for small businesses during economic crises.',
+              'Designed and developed an assistive iOS app that helps visually impaired users navigate independently through real-time Arabic audio and haptic feedback.',
+              'Built a custom Core ML model from scratch to detect doors and stairs.',
+              'Presented the functional MVP to the Authority for People with Disability (APD).',
             ]}
           />
         </Section>
@@ -795,23 +775,12 @@ function CVContent({ uiTheme = 'light' }) {
         <Section title="Certifications">
           <ul className="space-y-2 text-[13px] text-gray-700">
             <li className="flex items-baseline justify-between gap-4 leading-relaxed">
-              <span>UX Design Virtual Work Experience (Foodics × Misk)</span>
+              <span>User Experience (UX) Design Virtual Work Experience, Foodics x Misk Skills</span>
               <span className="shrink-0 text-gray-400">Oct 2025</span>
             </li>
             <li className="flex items-baseline justify-between gap-4 leading-relaxed">
-              <span>Introduction to Securities &amp; Investment (CME-1), CISI</span>
+              <span>Certificate in Introduction to Securities &amp; Investment (Kingdom of Saudi Arabia) (CME-1), CISI</span>
               <span className="shrink-0 text-gray-400">Aug 2025</span>
-            </li>
-            <li className="flex items-baseline justify-between gap-4 leading-relaxed">
-              <a
-                href="https://www.udacity.com/certificate/e/8f9e5572-e489-11ef-b41c-ab762a8ad8e8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-offset-2 hover:underline hover:text-gray-900 transition-colors"
-              >
-                BSF Intro to Financial Sustainability, Udacity
-              </a>
-              <span className="shrink-0 text-gray-400">Feb 2025</span>
             </li>
             <li className="flex items-baseline justify-between gap-4 leading-relaxed">
               <span>Data Fundamentals, IBM</span>
@@ -824,9 +793,10 @@ function CVContent({ uiTheme = 'light' }) {
         <Section title="Skills">
           <div className="space-y-2.5 text-[13px] leading-relaxed text-gray-700">
             {[
-             ['Product', 'Product Strategy, Design Thinking, Business Strategy (BMC, Value Proposition), User Research (Interviews & Usability Testing), Market & Competitive Analysis, Agile (Scrum), MVP Definition, Feature Prioritization, Product Roadmapping, Product Documentation .'],
-             ['Design', 'Figma (Auto Layout, Components), Design Systems, User Flows, Apple HIG, Developer Handoff.'],
-             ['Technical', 'Swift, SwiftUI, MVVM Architecture, Git/GitHub, Core ML, TestFlight, App Store Connect.'],
+             ['Product Design', 'Product Discovery, User Research, Interaction Design, Information Architecture, Systems Thinking, Prototyping, Design Systems, Accessibility & Inclusive Design, Design Iteration'],
+             ['Product Strategy & Analysis', 'Product Strategy, Product Roadmapping, Business Analysis, Market & Competitive Analysis, Data Analysis & Insights'],
+             ['Execution & Collaboration', 'UI Quality Assurance (UI QA), Usability Evaluation, Developer Handoff, Cross-functional Collaboration'],
+             ['Tools', 'Figma, Xcode, Miro, Notion, Trello'],
             ].map(([cat, items]) => (
               <p key={cat}>
                 <span className="font-semibold text-gray-900">{cat}:&nbsp;</span>{items}
@@ -926,15 +896,19 @@ function CVEntry({ title, titleHref, meta, date, bullets, bulletBeforeAccent }) 
   )
 }
 
+/** Focus the Terminal prompt after its window is opened or brought to the front. */
+function focusTerminalInput() {
+  requestAnimationFrame(() => document.getElementById('mos-terminal-input')?.focus({ preventScroll: true }))
+}
+
 // Per-title window presets: { w, h, centered }
 const WINDOW_PRESETS = {
   'How to Work with Me': { w: 440, h: 560, centered: true },
-  Lab: { w: 440, h: 400, centered: true },
+  Terminal: { w: 640, h: 420, centered: true },
   /** Suhail — wide enough for the 0.8fr / 1.2fr split, embedded PDF toolbars and paired screens. */
   Suhail: { w: 1200, h: 720, centered: true },
   Qaffatek: { w: 1400, h: 750, centered: true },
   RECLAB: { w: 1400, h: 750, centered: true },
-  'cash-obsolete-research': { w: 1080, h: 800, centered: true },
   'Side B': { w: 960, h: 640, centered: true },
   SIDE_B_ALBUM: { w: 720, h: 520, centered: true },
   IMAGE_PREVIEW: { w: 820, h: 680, centered: true },
@@ -987,7 +961,6 @@ function MacWindow({
     return { x: initialX ?? 60, y: initialY ?? 48 }
   })
   const [size, setSize] = useState({ w: initialW, h: initialH })
-  const [isDragging, setIsDragging] = useState(false)
   const [isResizing, setIsResizing] = useState(false)
   const [isMaximized, setIsMaximized] = useState(false)
   const [hoverZone, setHoverZone] = useState(null)
@@ -996,14 +969,17 @@ function MacWindow({
     position: { x: 0, y: 0 },
     size: { w: initialW, h: initialH },
   })
-  const dragOffsetRef = useRef({ x: 0, y: 0 })
   const resizeRef = useRef(null)
-  const dragMoveRafRef = useRef(0)
-  const dragMovePendingRef = useRef(null)
   const resizeMoveRafRef = useRef(0)
   const resizeMovePendingRef = useRef(null)
 
   const windowRef = useRef(null)
+  const { isDragging, beginDrag } = useWindowDrag({
+    windowRef,
+    setPosition,
+    minTop: MENU_BAR_PX,
+    bottomInset: DOCK_SAFE_PX,
+  })
 
   const syncHoverZone = useCallback((e) => {
     if (!windowRef.current || isMaximized || isDragging || isResizing) {
@@ -1015,20 +991,7 @@ function MacWindow({
     setHoverZone(z)
   }, [isMaximized, isDragging, isResizing])
 
-  // While dragging or resizing, the pointer sweeps across window content: block text selection.
-  useEffect(() => {
-    if (!isDragging && !isResizing) return
-    const body = document.body
-    const prevUserSelect = body.style.userSelect
-    const prevWebkitUserSelect = body.style.webkitUserSelect
-    body.style.userSelect = 'none'
-    body.style.webkitUserSelect = 'none'
-    window.getSelection()?.removeAllRanges()
-    return () => {
-      body.style.userSelect = prevUserSelect
-      body.style.webkitUserSelect = prevWebkitUserSelect
-    }
-  }, [isDragging, isResizing])
+  useBlockTextSelection(isDragging || isResizing)
 
   const startResize = useCallback((e, zoneOverride) => {
     const el = windowRef.current
@@ -1050,52 +1013,6 @@ function MacWindow({
     setIsResizing(true)
     return true
   }, [])
-
-  useEffect(() => {
-    if (!isDragging) return
-    const flushDrag = () => {
-      dragMoveRafRef.current = 0
-      const e = dragMovePendingRef.current
-      dragMovePendingRef.current = null
-      if (!e) return
-      const el = windowRef.current
-      if (!el) return
-      const w = el.offsetWidth
-      const h = el.offsetHeight
-      const maxX = Math.max(0, window.innerWidth - w)
-      const maxY = Math.max(MENU_BAR_PX, window.innerHeight - h - DOCK_SAFE_PX)
-      let nx = e.clientX - dragOffsetRef.current.x
-      let ny = e.clientY - dragOffsetRef.current.y
-      setPosition({
-        x: Math.max(0, Math.min(nx, maxX)),
-        y: Math.max(MENU_BAR_PX, Math.min(ny, maxY)),
-      })
-    }
-    const onMouseMove = (e) => {
-      dragMovePendingRef.current = e
-      if (dragMoveRafRef.current) return
-      dragMoveRafRef.current = requestAnimationFrame(flushDrag)
-    }
-    const onMouseUp = () => {
-      if (dragMoveRafRef.current) {
-        cancelAnimationFrame(dragMoveRafRef.current)
-        dragMoveRafRef.current = 0
-      }
-      flushDrag()
-      setIsDragging(false)
-    }
-    window.addEventListener('mousemove', onMouseMove)
-    window.addEventListener('mouseup', onMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove)
-      window.removeEventListener('mouseup', onMouseUp)
-      if (dragMoveRafRef.current) {
-        cancelAnimationFrame(dragMoveRafRef.current)
-        dragMoveRafRef.current = 0
-      }
-      dragMovePendingRef.current = null
-    }
-  }, [isDragging])
 
   useEffect(() => {
     if (!isResizing || !resizeRef.current) return
@@ -1214,13 +1131,7 @@ function MacWindow({
       startResize(e, zone)
       return
     }
-    e.preventDefault()
-    e.stopPropagation()
-    dragOffsetRef.current = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    }
-    setIsDragging(true)
+    beginDrag(e)
   }
 
   const onShellMouseDown = (e) => {
@@ -1277,6 +1188,7 @@ function MacWindow({
   return (
     <div
       ref={windowRef}
+      data-glare
       className={`fixed flex flex-col overflow-hidden font-sans ${chrome.shell} ${
         isMaximized ? 'rounded-none border-t-0' : 'rounded-xl'
       }`}
@@ -1305,14 +1217,14 @@ function MacWindow({
           <button
             type="button"
             aria-label="Close window"
-            className="h-3 w-3 cursor-pointer rounded-full bg-[#ff5f56] transition-opacity hover:opacity-80"
+            className="mos-light h-3 w-3 cursor-pointer rounded-full bg-mos-tomato transition-opacity hover:opacity-80"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={onClose}
           />
           <button
             type="button"
             aria-label="Minimize window"
-            className={`h-3 w-3 rounded-full bg-[#ffbd2e] transition-opacity ${
+            className={`mos-light h-3 w-3 rounded-full bg-mos-amber transition-opacity ${
               onMinimize ? 'cursor-pointer hover:opacity-80' : 'cursor-default opacity-90'
             }`}
             onMouseDown={(e) => e.stopPropagation()}
@@ -1322,7 +1234,7 @@ function MacWindow({
           <button
             type="button"
             aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
-            className="h-3 w-3 cursor-pointer rounded-full bg-[#27c93f] transition-opacity hover:opacity-80"
+            className="mos-light h-3 w-3 cursor-pointer rounded-full bg-mos-lime transition-opacity hover:opacity-80"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={toggleMaximize}
           />
@@ -1364,16 +1276,14 @@ function MacWindow({
           <RECLABContent uiTheme={uiTheme} />
         ) : title === 'Qaffatek' ? (
           <QaffatekContent uiTheme={uiTheme} />
-        ) : title === 'Lab' ? (
-          <CreativeLabFolderContent uiTheme={uiTheme} onOpenProject={openOrFocusWindow} />
-        ) : title === 'cash-obsolete-research' ? (
-          <CashResearchContent uiTheme={uiTheme} />
         ) : title === 'Side B' ? (
           <SideBFolderContent uiTheme={uiTheme} />
         ) : title === 'Brewcha' ? (
           <BrewchaContent uiTheme={uiTheme} />
         ) : title === 'Preview — Mayar_Alquwayfili_CV.pdf' ? (
           <CVContent uiTheme={uiTheme} />
+        ) : title === 'Terminal' ? (
+          <TerminalContent uiTheme={uiTheme} onClose={onClose} />
         ) : variant === 'notion-slider' ? null : title === 'How to Work with Me' ? (
           <HowToWorkContent
             uiTheme={uiTheme}
@@ -1382,9 +1292,9 @@ function MacWindow({
           />
         ) : (
           <div
-            className={`p-6 text-sm ${uiTheme === 'dark' ? 'text-[#F9F9F7]/75' : 'text-gray-600'}`}
+            className={`p-6 text-sm ${uiTheme === 'dark' ? 'text-mos-paper/75' : 'text-gray-600'}`}
           >
-            <p className={`font-medium ${uiTheme === 'dark' ? 'text-[#F9F9F7]' : 'text-gray-800'}`}>
+            <p className={`font-medium ${uiTheme === 'dark' ? 'text-mos-paper' : 'text-gray-800'}`}>
               {title}
             </p>
           </div>
@@ -1591,13 +1501,14 @@ function DraggableFolder({
     onDoubleClick()
   }
 
+  /* mos-desk-title / mos-desk-sub: re-coloured on the glass selection (index.css) */
   const titleColor =
-    isSelected ? 'text-[#23262D]' : uiTheme === 'dark' ? 'text-[#F9F9F7]' : 'text-[#23262D]'
+    isSelected ? 'mos-desk-title text-mos-ink' : uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
   const subColor = isSelected
-    ? 'text-[#23262D]/80'
+    ? 'mos-desk-sub text-mos-ink/80'
     : uiTheme === 'dark'
-      ? 'text-[#F9F9F7]/70'
-      : 'text-[#23262D]/70'
+      ? 'text-mos-paper/70'
+      : 'text-mos-ink/70'
 
   return (
     <div
@@ -1675,6 +1586,39 @@ function formatNotifBody(body) {
 
 export default function App() {
   const [uiTheme, setUiTheme] = useState('light')
+  /** Expose the theme to the Pixel Pop CSS tokens (glass, wallpaper) via <html data-theme>. */
+  useEffect(() => {
+    document.documentElement.dataset.theme = uiTheme
+  }, [uiTheme])
+  /** Lock / welcome screen — shown on every load; unlocking reveals the desktop (adminFlow untouched). */
+  const [isLocked, setIsLocked] = useState(true)
+  const handleUnlock = useCallback(() => setIsLocked(false), [])
+  /** Toolbar star = Home: back to the lock screen. After the first unlock the lock screen drops back in. */
+  const [relocked, setRelocked] = useState(false)
+  const handleLock = useCallback(() => {
+    setRelocked(true)
+    setIsLocked(true)
+  }, [])
+
+  /** About card (menu bar "About"). Linkable as #about; it shows once the desktop is unlocked. */
+  const [isAboutOpen, setIsAboutOpen] = useState(() => window.location.hash === '#about')
+  const setAboutHash = (open) => {
+    const { pathname, search } = window.location
+    window.history.replaceState(window.history.state, '', `${pathname}${search}${open ? '#about' : ''}`)
+  }
+  const openAbout = useCallback(() => {
+    setIsAboutOpen(true)
+    setAboutHash(true)
+  }, [])
+  const closeAbout = useCallback(() => {
+    setIsAboutOpen(false)
+    setAboutHash(false)
+  }, [])
+  useEffect(() => {
+    const onHashChange = () => setIsAboutOpen(window.location.hash === '#about')
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
   const [selectedDesktopItemId, setSelectedDesktopItemId] = useState(null)
   const { openWindows, openOrFocusWindow, bringToFront, minimizeWindow, closeWindow } =
     useWindowManager()
@@ -1821,9 +1765,24 @@ export default function App() {
     (id) => {
       if (id === 'How to Work with Me' && adminFlow !== 'accepted') return
       openOrFocusWindow(id)
+      if (id === 'Terminal') focusTerminalInput()
     },
     [adminFlow, openOrFocusWindow],
   )
+
+  /** ⌘K / Ctrl+K opens the Terminal, or focuses it if it is already open (never a duplicate). */
+  useEffect(() => {
+    if (isLocked || isCompactLayout) return undefined
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      if (e.key !== 'k' && e.key !== 'K') return
+      e.preventDefault()
+      openOrFocusWindow('Terminal')
+      focusTerminalInput()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isLocked, isCompactLayout, openOrFocusWindow])
 
   const handleAdminAccept = useCallback(() => {
     if (adminFlow !== 'waiting_accept') return
@@ -1854,13 +1813,36 @@ export default function App() {
   return (
     <div
       className={`fixed inset-0 min-h-0 w-full overflow-hidden font-sans antialiased ${
-        uiTheme === 'dark' ? 'bg-[#23262D] text-[#F9F9F7]' : 'bg-[#F9F9F7] text-[#23262D]'
+        uiTheme === 'dark' ? 'mos-wallpaper text-mos-paper' : 'mos-wallpaper text-mos-ink'
       }`}
     >
       <OfflineOverlay visible={isOffline} uiTheme={uiTheme} />
-      <TopStatusBar theme={uiTheme} onToggleTheme={toggleUiTheme} isOffline={isOffline} />
+      <AnimatePresence>
+        {isLocked ? (
+          <LockScreen
+            key="lock-screen"
+            uiTheme={uiTheme}
+            onUnlock={handleUnlock}
+            onToggleTheme={toggleUiTheme}
+            animateIn={relocked}
+          />
+        ) : null}
+      </AnimatePresence>
+      {/* While locked, the desktop underneath is inert: no focus, no clicks, hidden from screen readers.
+          `display: contents` wrappers keep layout and visuals exactly as before. */}
+      <div className="contents" inert={isLocked}>
+        <TopStatusBar
+          theme={uiTheme}
+          onToggleTheme={toggleUiTheme}
+          onOpenAbout={openAbout}
+          onLock={handleLock}
+          isOffline={isOffline}
+          aboutOpen={isAboutOpen}
+        />
+      </div>
 
       <main
+        inert={isLocked}
         className="absolute inset-x-0 bottom-0 top-7 z-0 min-h-0 min-w-0 overflow-hidden"
         onClick={() => setSelectedDesktopItemId(null)}
       >
@@ -1878,7 +1860,7 @@ export default function App() {
           <div
             role="button"
             tabIndex={0}
-            aria-label="Name tag: Mayar Alquwayfili. Click to verify identity and open the workspace invitation."
+            aria-label="Mayar Alquwayfili logo. Click to verify identity and open the workspace invitation."
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return
               e.preventDefault()
@@ -1920,7 +1902,7 @@ export default function App() {
                   <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
                     <span
                       className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
-                        uiTheme === 'dark' ? 'text-[#F9F9F7]' : 'text-[#23262D]'
+                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
                       }`}
                     >
                       Notion
@@ -1958,7 +1940,7 @@ export default function App() {
                   <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
                     <span
                       className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
-                        uiTheme === 'dark' ? 'text-[#F9F9F7]' : 'text-[#23262D]'
+                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
                       }`}
                     >
                       Coffee
@@ -1996,7 +1978,7 @@ export default function App() {
                   <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
                     <span
                       className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
-                        uiTheme === 'dark' ? 'text-[#F9F9F7]' : 'text-[#23262D]'
+                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
                       }`}
                     >
                       Figma
@@ -2041,7 +2023,10 @@ export default function App() {
               sideBAlbumKey={win.sideBAlbumKey}
               imagePreview={win.imagePreview}
               uiTheme={uiTheme}
-              onClose={() => closeWindow(win.id)}
+              onClose={() => {
+                if (win.id === 'Terminal') resetTerminalSession()
+                closeWindow(win.id)
+              }}
               onMinimize={() => minimizeWindow(win.id)}
               onFocus={() => bringToFront(win.id)}
               openOrFocusWindow={openOrFocusWindow}
@@ -2051,20 +2036,24 @@ export default function App() {
           ))}
       </main>
 
-      <AdminNotifications
-        uiTheme={uiTheme}
-        items={adminNotifs}
-        adminFlow={adminFlow}
-        formatBody={formatNotifBody}
-        onAccept={handleAdminAccept}
-      />
+      <div className="contents" inert={isLocked}>
+        <AdminNotifications
+          uiTheme={uiTheme}
+          items={adminNotifs}
+          adminFlow={adminFlow}
+          formatBody={formatNotifBody}
+          onAccept={handleAdminAccept}
+        />
 
-      <Dock
-        uiTheme={uiTheme}
-        openWindows={openWindows}
-        onOpen={handleDockOpen}
-        manualUnlocked={adminFlow === 'accepted'}
-      />
+        <Dock
+          uiTheme={uiTheme}
+          openWindows={openWindows}
+          onOpen={handleDockOpen}
+          manualUnlocked={adminFlow === 'accepted'}
+        />
+
+        {isAboutOpen && !isLocked ? <AboutCard uiTheme={uiTheme} onClose={closeAbout} /> : null}
+      </div>
     </div>
   )
 }

@@ -42,10 +42,8 @@ export default function SideBAlbumContent({
               className={`group w-full cursor-default rounded-xl border p-1.5 outline-none transition-colors ${
                 isSelected
                   ? `${T.contentAccentTintBorder} ${T.contentAccentTintBg}`
-                  : uiTheme === 'dark'
-                    ? 'border-transparent hover:bg-white/5'
-                    : 'border-transparent hover:bg-black/5'
-              } focus-visible:ring-2 focus-visible:ring-[#10B981]/40 focus-visible:ring-offset-2`}
+                  : 'mos-hover border-transparent'
+              } focus-visible:ring-2 focus-visible:ring-mos-accent/50 focus-visible:ring-offset-2`}
               onClick={(e) => {
                 e.stopPropagation()
                 setSelectedId(item.id)

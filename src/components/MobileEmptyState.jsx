@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
-import HelloCardLight from '../assets/HelloCardLight.svg'
-import HelloCardDark from '../assets/HelloCardDark.svg'
+import HelloCardLight from '../assets/pixel/HelloCardLight.svg'
+import HelloCardDark from '../assets/pixel/HelloCardDark.svg'
+
 
 const PORTFOLIO_URL = 'https://mayaralquwayfili.github.io/mayar-os/'
 
@@ -18,9 +19,9 @@ export default function MobileEmptyState({ uiTheme = 'light' }) {
     }
   }, [])
 
-  const bg = dark ? 'bg-[#23262D]' : 'bg-[#F9F9F7]'
-  const titleColor = dark ? 'text-[#F9F9F7]' : 'text-[#23262D]'
-  const bodyColor = dark ? 'text-[#F9F9F7]/70' : 'text-[#23262D]/70'
+  const bg = 'mos-wallpaper'
+  const titleColor = dark ? 'text-mos-paper' : 'text-mos-ink'
+  const bodyColor = dark ? 'text-mos-paper/70' : 'text-mos-ink/70'
 
   return (
     <div
@@ -54,7 +55,7 @@ export default function MobileEmptyState({ uiTheme = 'light' }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="mt-8 w-full max-w-[22rem] min-h-[44px] rounded-lg bg-[#FEF0BC] px-6 py-2.5 text-[15px] font-medium text-[#23262D] transition-opacity hover:opacity-90 active:opacity-100 min-[600px]:min-h-[48px] min-[600px]:text-[16px] min-[900px]:text-[17px]"
+          className="mt-8 w-full max-w-[22rem] min-h-[44px] rounded-lg bg-mos-butter px-6 py-2.5 text-[15px] font-medium text-mos-ink transition-opacity hover:opacity-90 active:opacity-100 min-[600px]:min-h-[48px] min-[600px]:text-[16px] min-[900px]:text-[17px]"
         >
           {copied ? 'Copied!' : 'Copy Portfolio Link'}
         </button>

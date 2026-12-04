@@ -1,5 +1,462 @@
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════════════════════════
+ * PIXEL POP — the Mayar OS visual identity (the only palette).
+ * Single source of truth for chrome colours, in light and dark (App sets <html data-theme>).
+ * The app styles with the Tailwind Play CDN (index.html), whose config maps each --color-mos-* below to
+ * utilities: bg-mos-*, text-mos-*, border-mos-*, ring-mos-* (opacity modifiers work: bg-mos-accent/15).
+ * Project brand colours inside case studies (Qaffatek, Brewcha, Suhail art…) are intentionally NOT tokenised.
+ *
+ * Roles → Pixel Pop colours:
+ *   accent / accent-night → interactive accent   = Hot Pink #F446A1 (black label, 5.4:1)
+ *   accent-text           → accent as text      = deep pink #C2186F (5.8:1 on white)
+ *   periwinkle            → major visual colour = Sky Blue #79BFE0
+ *   butter                → selection / hover   = Lemon #FFF25C
+ *   amber                 → minimise light      = Golden #FDBD08
+ *   tomato · lime         → close · zoom / live = Hot Pink · Cyan #4CBBDC
+ * One glass system, two tints: every material rule is shared by light and dark;
+ * the themes only change these variables (fill colour, reflection tint, shadow tint).
+ * ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --color-mos-paper: #F0F0F0;
+  --color-mos-mist: #EBEBEB;
+  --color-mos-surface: #FFFFFF;
+  --color-mos-ink: #151515;
+  --color-mos-slate: #5C5C5C;      /* 5.5:1 on light window glass */
+  --color-mos-night: #121416;
+  --color-mos-night-2: #181B1E;
+  --color-mos-raised: #272B30;
+  --color-mos-ash: #A6ACB3;        /* 7.8:1 on dark window glass */
+  --color-mos-accent: #F446A1;
+  --color-mos-accent-night: #F446A1;
+  --color-mos-periwinkle: #79BFE0;
+  --color-mos-tomato: #F446A1;
+  --color-mos-lime: #4CBBDC;
+  --color-mos-butter: #FFF25C;
+  --color-mos-dusk: #272B30;
+  --color-mos-on-accent: #151515;
+  --color-mos-on-accent-night: #151515;
+  --color-mos-accent-text: #C2186F;
+  --color-mos-amber: #FDBD08;
+  --color-mos-glow-night: #4CBBDC;
+  --color-mos-glow: transparent;        /* light: no default glow, the sky is the atmosphere; hex clock modes still tint it inline */
+  --color-mos-signature: #C2186F;        /* = accent-as-text (4.6–4.8:1 on light glass) */
+  --color-mos-signature-night: #F446A1;  /* = dark accent (5.3:1 on dark glass) */
+  /* Terminal protocol line: true red, never overridden (5.1:1 light glass, 5.4–5.8:1 dark glass) */
+  --color-mos-protocol: #C8211A;
+  --color-mos-protocol-night: #FF6B5E;
+  /* Terminal roles: deep cyan / deep golden on light glass (4.8–5.6:1), cyan / golden on dark (6–9.6:1) */
+  --color-mos-term-path: #1A6F8F;
+  --color-mos-term-path-night: #4CBBDC;
+  --color-mos-term-hi: #8F5F00;
+  --color-mos-term-hi-night: #FDBD08;
+
+  --mos-bg: #79BFE0;
+  --mos-text: #151515;
+  --mos-accent: #C2186F;
+  --mos-on-accent: #151515;
+
+  /* Shared material constants (identical in both themes) */
+  --mos-glass-alpha: 0.5;           /* dark mode sets its own */
+  --mos-glass-blur: 30px;
+  --mos-glass-sat: 170%;
+  --mos-win-alpha: 0.72;
+  --mos-win-blur: 44px;
+  --mos-win-sat: 170%;
+  --mos-bar-alpha: 0.46;
+
+  /* Light tint: white glass, sky-tinted Dock glass, sky-blue ambient shadow */
+  --mos-glass-base: 150 205 232;   /* Dock glass: sky tint, so its white light has something to read against */
+  --mos-win-base: 233 244 250;     /* windows: faint cool tint, so the white glare can read on them */
+  --mos-bar-base: 255 255 255;
+  --mos-tip-base: 255 255 255;
+  /* Light model inputs (formulas in the shared block below). Both themes are the same material:
+     glass that is darker than the light falling on it, an 8-layer lit edge, inner depth shading and a
+     cursor-following glare. Dark mode lights charcoal glass with sky; light mode lights pale glass
+     (and the sky-tinted Dock) with white. */
+  --mos-hl: 255 255 255;           /* edge light: white */
+  --mos-rim-rgb: 255 255 255;      /* rim: white */
+  --mos-reflex: 1;                 /* glass edge reflections */
+  --mos-hi: 0.9;                   /* top-edge highlight on chips, lens, menu bar */
+  --mos-glare-alpha: 1;            /* cursor-following glare ring */
+  --mos-rim-a: 0.6;                /* window / dock rim */
+  --mos-titlebar-a: 0.2;           /* title bar fill */
+  --mos-hover-a: 0.4;              /* desktop item hover fill */
+  --mos-line-rgb: 21 60 90;        /* hairlines: soft navy, for definition on pale glass */
+  --mos-divider-rgb: 21 50 80;
+  --mos-line-a: 0.12;              /* small-glass hairline (lens, chips, tooltips) */
+  --mos-divider-a: 0.08;           /* title bar / menu bar divider */
+  --mos-reflex-dark: 0.45;         /* inner depth shading */
+  --mos-shadow-tint: 21 50 80;
+  --mos-shadow-alpha: 0.21;
+  --mos-ambient: 76 187 220;
+  --mos-ambient-alpha: 0.32;
+  --mos-lens-tint: rgb(121 191 224 / 0.24);
+  --mos-text-2: #5C5C5C;           /* secondary text on glass */
+}
+:root[data-theme='dark'] {
+  --color-mos-ink: #1E2125;        /* dark solid surface */
+  --mos-bg: #101214;
+  --mos-text: #F0F0F0;
+  --mos-accent: #F446A1;
+  /* Dark tint: charcoal glass, cyan ambient glow; the sky light reads strongest here */
+  --mos-glass-base: 30 34 38;
+  --mos-glass-alpha: 0.44;
+  --mos-win-base: 24 27 31;
+  --mos-bar-base: 22 25 28;
+  --mos-tip-base: 30 34 38;
+  --mos-hl: var(--mos-sky-rgb);    /* sky light at full tone */
+  --mos-rim-rgb: var(--mos-sky-rim-rgb);
+  --mos-reflex: 0.55;
+  --mos-hi: 0.14;
+  --mos-glare-alpha: 0.5;
+  --mos-rim-a: 0.16;
+  --mos-titlebar-a: 0.035;
+  --mos-hover-a: 0.08;
+  --mos-line-rgb: var(--mos-hl);   /* hairlines: the sky light itself on dark glass */
+  --mos-divider-rgb: var(--mos-rim-rgb);
+  --mos-line-a: 0.18;
+  --mos-divider-a: 0.1;
+  --mos-reflex-dark: 0.55;
+  --mos-shadow-tint: 0 0 0;
+  --mos-shadow-alpha: 0.5;
+  --mos-ambient: 76 187 220;
+  --mos-ambient-alpha: 0.26;
+  --mos-lens-tint: rgb(121 191 224 / 0.16);
+  --mos-text-2: #A6ACB3;
+}
+/* Shared light model: one sky-blue light source for both themes. Every highlight, rim, glare,
+   fill and hairline is built here from the theme inputs above, so the glass is the same material
+   in light and dark, lit at a theme-appropriate strength. */
+:root {
+  --mos-sky-rgb: 196 230 245;      /* the light source: highlights, reflections, glare, fills */
+  --mos-sky-rim-rgb: 170 214 236;  /* its rim tone: large-glass edges */
+}
+:root,
+:root[data-theme='dark'] {
+  --mos-rim: rgb(var(--mos-rim-rgb) / var(--mos-rim-a));
+  --mos-titlebar-fill: rgb(var(--mos-hl) / var(--mos-titlebar-a));
+  --mos-hover-fill: rgb(var(--mos-hl) / var(--mos-hover-a));
+  --mos-divider: rgb(var(--mos-divider-rgb) / var(--mos-divider-a));
+  --mos-lens-line: rgb(var(--mos-line-rgb) / var(--mos-line-a));
+  /* Shadow scale: steps of the theme's --mos-shadow-alpha, never denser than the cap, so no
+     shadow turns solid (dark × 2 would otherwise reach alpha 1). Light stays well under the cap. */
+  --mos-shadow-cap: 0.8;
+  --mos-shadow-1: rgb(var(--mos-shadow-tint) / min(calc(var(--mos-shadow-alpha) * 0.8), var(--mos-shadow-cap)));  /* contact */
+  --mos-shadow-2: rgb(var(--mos-shadow-tint) / min(calc(var(--mos-shadow-alpha) * 1.5), var(--mos-shadow-cap)));  /* lift: glass, Dock */
+  --mos-shadow-3: rgb(var(--mos-shadow-tint) / min(calc(var(--mos-shadow-alpha) * 1.6), var(--mos-shadow-cap)));  /* float: windows */
+  --mos-shadow-4: rgb(var(--mos-shadow-tint) / min(calc(var(--mos-shadow-alpha) * 2), var(--mos-shadow-cap)));    /* tight: menu bar, tooltips */
+}
+/* Glass edge stack (8 inset layers from the Angel Bite analysis), lit by --mos-hl */
+:root {
+  --mos-glass-edge:
+    inset 0 0 0 1px rgb(var(--mos-hl) / calc(var(--mos-reflex) * .14)),
+    inset 1.8px 3px 0 -2px rgb(var(--mos-hl) / calc(var(--mos-reflex) * .9)),
+    inset -2px -2px 0 -2px rgb(var(--mos-hl) / calc(var(--mos-reflex) * .8)),
+    inset -3px -8px 1px -6px rgb(var(--mos-hl) / calc(var(--mos-reflex) * .6)),
+    inset -.3px -1px 4px 0 rgb(0 0 0 / calc(var(--mos-reflex-dark) * .12)),
+    inset -1.5px 2.5px 0 -2px rgb(0 0 0 / calc(var(--mos-reflex-dark) * .2)),
+    inset 0 3px 4px -2px rgb(0 0 0 / calc(var(--mos-reflex-dark) * .2)),
+    inset 2px -6.5px 1px -4px rgb(0 0 0 / calc(var(--mos-reflex-dark) * .1));
+  /* Small-element edge (lens, chips, selection, tooltips) */
+  --mos-edge-sm:
+    inset 0 0 0 0.5px var(--mos-lens-line),
+    inset 1px 1.5px 0 -0.5px rgb(var(--mos-hl) / calc(var(--mos-reflex) * 0.95)),
+    inset -1px -1.5px 0 -0.5px rgb(var(--mos-hl) / calc(var(--mos-reflex) * 0.5)),
+    inset 0 -2px 3px -1px rgb(0 0 0 / 0.1);
+  --mos-float: 0 30px 80px -24px var(--mos-shadow-3),
+    0 0 90px -30px rgb(var(--mos-ambient) / var(--mos-ambient-alpha));
+}
+
+/* Glass material: dock, menu bar, notifications */
+.mos-glass {
+  background: rgb(var(--mos-glass-base) / var(--mos-glass-alpha));
+  -webkit-backdrop-filter: blur(var(--mos-glass-blur)) saturate(var(--mos-glass-sat));
+  backdrop-filter: blur(var(--mos-glass-blur)) saturate(var(--mos-glass-sat));
+  box-shadow: var(--mos-glass-edge),
+    0 1px 3px var(--mos-shadow-1),
+    0 14px 34px -8px var(--mos-shadow-2);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mos-glass { background: rgb(var(--mos-glass-base) / .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── Desktop (pixel personality lives here) ─────────────────────────── */
+:root .mos-wallpaper {
+  background-color: #79BFE0;
+  background-image:
+    url('./assets/pixel/cluster-light.svg'),
+    url('./assets/pixel/confetti-light.svg'),
+    radial-gradient(42% 26% at 18% 104%, rgb(255 255 255 / 0.95), transparent 70%),
+    radial-gradient(38% 22% at 62% 108%, rgb(255 255 255 / 0.9), transparent 70%),
+    radial-gradient(30% 16% at 92% 96%, rgb(255 255 255 / 0.75), transparent 70%),
+    linear-gradient(180deg, #4CBBDC 0%, #79BFE0 38%, #80C0E3 62%, #DCEFF8 100%);
+  background-repeat: no-repeat;
+  background-position: left 0 bottom 0, right 28px top 48px, 0 0, 0 0, 0 0, 0 0;
+  background-size: 432px 180px, 168px 98px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+:root[data-theme='dark'] .mos-wallpaper {
+  background-color: #101214;
+  background-image:
+    url('./assets/pixel/cluster-dark.svg'),
+    url('./assets/pixel/confetti-dark.svg'),
+    url('./assets/pixel/stars-a.svg'),
+    radial-gradient(60% 55% at 88% -4%, rgb(121 191 224 / 0.17), transparent 72%),
+    radial-gradient(55% 50% at 2% 104%, rgb(76 187 220 / 0.13), transparent 70%),
+    radial-gradient(45% 35% at 52% 58%, rgb(128 192 227 / 0.045), transparent 75%),
+    linear-gradient(180deg, #15181B 0%, #111315 55%, #0E1012 100%);
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: left 0 bottom 0, right 28px top 48px, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 432px 180px, 168px 98px, 260px 260px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+/* Desktop items: selection and hover are small glass lenses, like the menu bar */
+:root .mos-desk-item:hover {
+  background-color: var(--mos-hover-fill) !important;
+  border-color: transparent !important;
+}
+:root .mos-desk-item.mos-desk-selected {
+  background: linear-gradient(180deg, rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.55)), rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.15))), var(--mos-lens-tint) !important;
+  border-color: transparent !important;
+  box-shadow: var(--mos-edge-sm), 0 2px 8px -2px rgb(var(--mos-shadow-tint) / 0.2);
+}
+
+/* Selected labels sit on glass, not on a light fill, so they follow the theme's text colours */
+:root .mos-desk-selected .mos-desk-title { color: var(--mos-text) !important; }
+:root .mos-desk-selected .mos-desk-sub { color: var(--mos-text-2) !important; }
+
+/* ── Large glass: windows & notification cards ──────────────────────── */
+:root .mos-window,
+:root .mos-card-glass {
+  background-color: rgb(var(--mos-win-base) / var(--mos-win-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--mos-win-blur)) saturate(var(--mos-win-sat)) !important;
+  backdrop-filter: blur(var(--mos-win-blur)) saturate(var(--mos-win-sat)) !important;
+  border: 1px solid var(--mos-rim) !important;
+  box-shadow: var(--mos-glass-edge), var(--mos-float) !important;
+}
+:root .mos-window .mos-win-body,
+:root .mos-window .mos-win-surface {
+  background-color: transparent !important;
+}
+:root .mos-titlebar {
+  background: var(--mos-titlebar-fill) !important;
+  border-bottom: 1px solid var(--mos-divider) !important;
+}
+/* Cursor-following glare ring: windows (above content edges) and dock (below its tiles) */
+:root .mos-win-glare::after,
+:root .mos-glare::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5; padding: 1.5px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, -20%), rgb(var(--mos-hl) / var(--mos-glare-alpha)), rgb(var(--mos-hl) / 0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* The dock is its own stacking context (fixed + z-index), so -1 keeps the ring above the glass but
+   beneath the app tiles — magnified icons no longer get the rim drawn across them. */
+:root .mos-dock.mos-glare::after { z-index: -1; }
+
+/* ── Dock ─────────────────────────────────────────────────────────────── */
+:root .mos-dock {
+  border: 1px solid var(--mos-rim);
+  box-shadow: var(--mos-glass-edge), 0 18px 40px -12px var(--mos-shadow-2),
+    0 0 44px -10px rgb(var(--mos-ambient) / var(--mos-ambient-alpha));
+}
+/* Light mode: on a bright surface the 1.5px glare ring alone is too thin to see, so the Dock also
+   brightens softly under the cursor (same --mx/--my as the ring). Dark mode needs only the ring. */
+:root:not([data-theme='dark']) .mos-dock::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 70%);
+}
+
+/* ── Full-name logo: original colours with the Dock's glass finish on top (IdentityNameSticker.jsx) ── */
+:root { --mos-logo-sheen-a: 0.45; }
+:root[data-theme='dark'] { --mos-logo-sheen-a: 0.2; }
+:root .mos-logo-layer {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+:root .mos-logo-shadow {
+  background: var(--mos-shadow-2);
+  transform: translateY(8px);
+  filter: blur(10px);
+  opacity: 0.7;
+}
+:root .mos-logo-sheen {
+  background: linear-gradient(180deg, rgb(var(--mos-hl) / var(--mos-logo-sheen-a)), rgb(var(--mos-hl) / 0) 50%);
+}
+:root .mos-logo-glare {
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, -20%), rgb(var(--mos-hl) / calc(var(--mos-glare-alpha) * 0.6)), rgb(var(--mos-hl) / 0) 70%);
+}
+:root .mos-logo-edge { filter: url(#mos-logo-edge); }
+:root .mos-logo-flood-hl { flood-color: rgb(var(--mos-hl) / calc(var(--mos-reflex) * 0.95)); }
+:root .mos-logo-flood-shade { flood-color: rgb(0 0 0 / calc(var(--mos-reflex-dark) * 0.35)); }
+:root .mos-logo-flood-rim { flood-color: rgb(var(--mos-hl) / calc(var(--mos-reflex) * 0.5)); }
+
+/* Tile bevel: edge light only — no wash over the artwork, so icons stay solid at every scale */
+:root .mos-tile::after {
+  content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+/* ── Menu bar + lens (the shared "active" indicator) ────────────────── */
+:root .mos-menubar {
+  background-color: rgb(var(--mos-bar-base) / var(--mos-bar-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--mos-glass-blur)) saturate(var(--mos-glass-sat));
+  backdrop-filter: blur(var(--mos-glass-blur)) saturate(var(--mos-glass-sat));
+  border-bottom-color: transparent !important;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.9)),
+    inset 0 -1px 0 rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.4)),
+    0 1px 0 var(--mos-divider),
+    0 10px 24px -14px var(--mos-shadow-4) !important;
+}
+:root .mos-lens {
+  position: absolute; left: 0; top: 3px; height: 22px; border-radius: 7px; pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.7)), rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.2))), var(--mos-lens-tint);
+  box-shadow: var(--mos-edge-sm), 0 1px 3px rgb(var(--mos-shadow-tint) / 0.18);
+  transition: transform 0.38s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.38s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.2s ease;
+}
+:root .mos-menubar .mos-menu-item:hover { background-color: transparent !important; }
+/* Left-cluster hover (star, About): a soft local glow of the glass light behind the item, a touch of
+   brightness and a half-pixel lift. No fill, no outline, so nothing reads as selected. */
+:root { --mos-menu-glow-a: 0.7; --mos-menu-glow-lift: brightness(1); }
+:root[data-theme='dark'] { --mos-menu-glow-a: 0.22; --mos-menu-glow-lift: brightness(1.15); }
+:root .mos-menu-glow {
+  position: relative; isolation: isolate;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+:root .mos-menu-glow::before {
+  content: ''; position: absolute; inset: -3px -5px; z-index: -1; pointer-events: none; border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(var(--mos-hl) / var(--mos-menu-glow-a)), rgb(var(--mos-hl) / 0));
+  opacity: 0; transition: opacity 0.2s ease;
+}
+:root .mos-menu-glow:hover { transform: translateY(-0.5px); filter: var(--mos-menu-glow-lift); }
+:root .mos-menu-glow:hover::before { opacity: 1; }
+:root .mos-menu-glow:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  :root .mos-menu-glow, :root .mos-menu-glow::before { transition: none; }
+  :root .mos-menu-glow:hover { transform: none; }
+}
+:root .mos-menu-item { z-index: 1; }
+
+/* ── Small glass: tooltips, chips, fields, hover states ─────────────── */
+:root .mos-tooltip {
+  background: rgb(var(--mos-tip-base) / 0.94) !important;
+  color: var(--mos-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--mos-edge-sm), 0 6px 18px -6px var(--mos-shadow-4) !important;
+}
+:root .mos-tooltip-arrow { border-top-color: rgb(var(--mos-tip-base) / 0.94) !important; }
+:root .mos-chip,
+:root .mos-field {
+  box-shadow:
+    inset 0 1px 0 rgb(var(--mos-hl) / var(--mos-hi)),
+    inset 0 0 0 0.5px rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.4)),
+    inset 0 -1px 2px rgb(0 0 0 / 0.06);
+}
+:root .mos-glass-hover:hover {
+  background: linear-gradient(180deg, rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.6)), rgb(var(--mos-hl) / calc(var(--mos-hi) * 0.15))), var(--mos-lens-tint) !important;
+  box-shadow: var(--mos-edge-sm);
+}
+/* ── Shared helpers: dividers, hover, fields, pills, scrollbars, scrims ───
+   One recipe each, so components never write per-theme values for these. Contrast helpers are
+   a share of the theme's text colour (--mos-text: ink in light, paper in dark); the theme layer
+   only sets how strong each share is. */
+:root {
+  --mos-sep: color-mix(in srgb, var(--mos-text) 15%, transparent);           /* divider lines */
+  --mos-hover-tint: color-mix(in srgb, var(--mos-text) 5%, transparent);     /* hover inside windows */
+  --mos-scroll-thumb: color-mix(in srgb, var(--mos-text) 20%, transparent);
+  --mos-pill-bg: color-mix(in srgb, var(--color-mos-mist) 70%, transparent);
+  --mos-pill-border: color-mix(in srgb, var(--mos-text) 10%, transparent);
+  --mos-pill-status-bg: color-mix(in srgb, var(--color-mos-periwinkle) 35%, transparent);
+  --mos-pill-status-border: color-mix(in srgb, var(--color-mos-periwinkle) 70%, transparent);
+  --mos-field-bg: rgb(255 255 255 / 0.2);
+  --mos-field-border: rgb(255 255 255 / 0.4);
+  --mos-field-placeholder: color-mix(in srgb, var(--mos-text) 50%, transparent);
+  --mos-field-focus: color-mix(in srgb, var(--color-mos-accent) 80%, transparent);
+}
+:root[data-theme='dark'] {
+  --mos-sep: color-mix(in srgb, var(--mos-text) 20%, transparent);
+  --mos-pill-bg: color-mix(in srgb, var(--mos-text) 5%, transparent);
+  --mos-pill-status-bg: color-mix(in srgb, var(--color-mos-periwinkle) 15%, transparent);
+  --mos-pill-status-border: color-mix(in srgb, var(--color-mos-periwinkle) 30%, transparent);
+  --mos-field-bg: color-mix(in srgb, var(--mos-text) 6%, transparent);
+  --mos-field-border: color-mix(in srgb, var(--mos-text) 15%, transparent);
+  --mos-field-placeholder: color-mix(in srgb, var(--mos-text) 40%, transparent);
+  --mos-field-focus: color-mix(in srgb, var(--color-mos-accent-night) 70%, transparent);
+}
+:root .mos-divider { background-color: var(--mos-sep); }
+:root .mos-hover:hover { background-color: var(--mos-hover-tint); }
+/* Text field (lock-screen password): fill, rim, text, placeholder and focus rim */
+:root .mos-field {
+  background-color: var(--mos-field-bg);
+  border-color: var(--mos-field-border);
+  color: var(--mos-text);
+}
+:root .mos-field::placeholder { color: var(--mos-field-placeholder); }
+:root .mos-field:focus { border-color: var(--mos-field-focus); }
+/* Neutral pill (tools, roles, tags) */
+:root .mos-pill {
+  background-color: var(--mos-pill-bg);
+  border-color: var(--mos-pill-border);
+  color: var(--mos-text);
+}
+/* Status pill (sky blue, informational) */
+:root .mos-pill-status {
+  background-color: var(--mos-pill-status-bg);
+  border-color: var(--mos-pill-status-border);
+  color: var(--mos-text);
+}
+/* Minimal scrollbars: transparent track, subtle thumb (6px; -thin is 4px) */
+:root .mos-scroll,
+:root .mos-scroll-thin { scrollbar-width: thin; scrollbar-color: var(--mos-scroll-thumb) transparent; }
+:root .mos-scroll::-webkit-scrollbar { width: 6px; }
+:root .mos-scroll-thin::-webkit-scrollbar { width: 4px; }
+:root .mos-scroll::-webkit-scrollbar-track,
+:root .mos-scroll-thin::-webkit-scrollbar-track { background-color: transparent; }
+:root .mos-scroll::-webkit-scrollbar-thumb,
+:root .mos-scroll-thin::-webkit-scrollbar-thumb { border-radius: 9999px; background-color: var(--mos-scroll-thumb); }
+/* Scrims behind full-screen layers: dim (modals) and frost (offline veil) */
+:root .mos-scrim { background-color: rgb(0 0 0 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+:root .mos-scrim-frost { background-color: rgb(255 255 255 / 0.1); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+/* Solid accent buttons: pink fill with the same top-light / bottom-shade bevel */
+:root .mos-btn {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 55%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    inset 0 -2px 4px rgb(0 0 0 / 0.14),
+    0 2px 8px -2px rgb(var(--mos-shadow-tint) / 0.35);
+}
+/* Traffic lights: square "pixels" (personality) finished like the rest of the glass (top light, soft rim) */
+:root .mos-light {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 1px rgb(0 0 0 / 0.12);
+}
+/* Playful pixel type — only on a few short display labels */
+:root .mos-pixel-type {
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+/* Theme switch: chrome surfaces ease between tints instead of snapping */
+:root .mos-menubar,
+:root .mos-dock {
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .mos-window,
+  :root .mos-card-glass { background-color: rgb(var(--mos-win-base) / 0.97) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :root .mos-menubar { background-color: rgb(var(--mos-bar-base) / 0.95) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Terminal block cursor: steady while typing, blinks when idle */
+@keyframes mos-term-blink { 50% { opacity: 0; } }
+.mos-term-cursor { animation: mos-term-blink 1.06s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .mos-term-cursor { animation: none; } }
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -16,13 +473,13 @@ body,
 
 /* Desktop / shell text selection — brand butter yellow */
 ::selection {
-  background-color: #fef0bc;
-  color: #23262d;
+  background-color: var(--color-mos-butter);
+  color: var(--color-mos-ink);
 }
 
 ::-moz-selection {
-  background-color: #fef0bc;
-  color: #23262d;
+  background-color: var(--color-mos-butter);
+  color: var(--color-mos-ink);
 }
 
 /* Smooth ambient orb pulse */
@@ -64,96 +521,96 @@ body,
 
 /*
  * Mac window body typography: remap Tailwind gray/neutral utilities to palette
- * Primary Light #23262D / Dark #F9F9F7; muted via opacity or #4A4D55 / #A3A6AD.
+ * Primary: ink (light) / paper (dark) tokens; muted tones are those tokens at reduced opacity.
  */
 
-/* ─── Light (window shell surface #F9F9F7) ─── */
+/* ─── Light (window surface: mos-surface #FFFFFF) ─── */
 .window-content-light .text-black {
-  color: #23262d !important;
+  color: var(--color-mos-ink) !important;
 }
 
 .window-content-light .text-gray-900,
 .window-content-light .text-neutral-900 {
-  color: #23262d !important;
+  color: var(--color-mos-ink) !important;
 }
 
 .window-content-light .text-gray-800 {
-  color: rgb(35 38 45 / 0.92) !important;
+  color: color-mix(in srgb, var(--color-mos-ink) 92%, transparent) !important;
 }
 
 .window-content-light .text-gray-700,
 .window-content-light .text-gray-600 {
-  color: rgb(35 38 45 / 0.7) !important;
+  color: color-mix(in srgb, var(--color-mos-ink) 70%, transparent) !important;
 }
 
 .window-content-light .text-gray-500 {
-  color: #4a4d55 !important;
+  color: var(--color-mos-slate) !important;
 }
 
 .window-content-light .text-gray-400 {
-  color: rgb(35 38 45 / 0.55) !important;
+  color: color-mix(in srgb, var(--color-mos-ink) 55%, transparent) !important;
 }
 
 .window-content-light .border-gray-100,
 .window-content-light .border-gray-200 {
-  border-color: rgb(35 38 45 / 0.1) !important;
+  border-color: color-mix(in srgb, var(--color-mos-ink) 10%, transparent) !important;
 }
 
 .window-content-light .border-gray-300 {
-  border-color: rgb(35 38 45 / 0.15) !important;
+  border-color: color-mix(in srgb, var(--color-mos-ink) 15%, transparent) !important;
 }
 
 /* Content accent — native list markers / bullets */
 .window-content-light ::marker {
-  color: #82adb5;
+  color: var(--color-mos-accent);
 }
 
 .window-content-dark ::marker {
-  color: #acdee7;
+  color: var(--color-mos-accent-night);
 }
 
-/* ─── Dark (window surface #2E3137) ─── */
+/* ─── Dark (window surface: mos-ink) ─── */
 .window-content-dark .text-black {
-  color: #f9f9f7 !important;
+  color: var(--color-mos-paper) !important;
 }
 
 .window-content-dark .text-gray-900,
 .window-content-dark .text-neutral-900 {
-  color: #f9f9f7 !important;
+  color: var(--color-mos-paper) !important;
 }
 
 .window-content-dark .text-gray-800 {
-  color: rgb(249 249 247 / 0.92) !important;
+  color: color-mix(in srgb, var(--color-mos-paper) 92%, transparent) !important;
 }
 
 .window-content-dark .text-gray-700,
 .window-content-dark .text-gray-600 {
-  color: rgb(249 249 247 / 0.7) !important;
+  color: color-mix(in srgb, var(--color-mos-paper) 70%, transparent) !important;
 }
 
 .window-content-dark .text-gray-500 {
-  color: #a3a6ad !important;
+  color: var(--color-mos-ash) !important;
 }
 
 .window-content-dark .text-gray-400 {
-  color: rgb(249 249 247 / 0.55) !important;
+  color: color-mix(in srgb, var(--color-mos-paper) 55%, transparent) !important;
 }
 
 .window-content-dark .border-gray-100,
 .window-content-dark .border-gray-200 {
-  border-color: rgb(249 249 247 / 0.1) !important;
+  border-color: color-mix(in srgb, var(--color-mos-paper) 10%, transparent) !important;
 }
 
 .window-content-dark .bg-gray-100 {
-  background-color: rgb(249 249 247 / 0.1) !important;
+  background-color: color-mix(in srgb, var(--color-mos-paper) 10%, transparent) !important;
 }
 
 .window-content-dark .bg-white {
-  background-color: rgb(249 249 247 / 0.06) !important;
+  background-color: color-mix(in srgb, var(--color-mos-paper) 6%, transparent) !important;
 }
 
 .window-content-dark .hover\:bg-gray-50:hover {
-  background-color: rgb(249 249 247 / 0.08) !important;
+  background-color: color-mix(in srgb, var(--color-mos-paper) 8%, transparent) !important;
 }
 
 .window-content-dark .bg-emerald-50 {
@@ -165,11 +622,11 @@ body,
 }
 
 .window-content-dark .bg-gray-50 {
-  background-color: rgb(249 249 247 / 0.06) !important;
+  background-color: color-mix(in srgb, var(--color-mos-paper) 6%, transparent) !important;
 }
 
 .window-content-dark .border-gray-300 {
-  border-color: rgb(249 249 247 / 0.15) !important;
+  border-color: color-mix(in srgb, var(--color-mos-paper) 15%, transparent) !important;
 }
 
 /* Admin desktop folder — ::after caption (data-admin-tip) */
@@ -180,5 +637,5 @@ body,
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #acdee7;
+  color: var(--mos-accent);
 }

@@ -84,7 +84,7 @@ export default function SuhailContent({ uiTheme = 'light' }) {
               >
                 <span
                   className={`h-2 w-2 shrink-0 animate-pulse rounded-full ${
-                    uiTheme === 'dark' ? 'bg-[#ACDEE7]' : 'bg-[#82ADB5]'
+                    uiTheme === 'dark' ? 'bg-mos-lime' : 'bg-mos-lime ring-1 ring-mos-ink/30'
                   }`}
                   aria-hidden
                 />

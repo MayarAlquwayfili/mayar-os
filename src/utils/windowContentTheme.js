@@ -1,40 +1,47 @@
 /**
- * Shared classes for Mac window *body* content only (Light / Dark uiTheme).
- * Desktop chrome (dock, menu bar, folders, tooltips) uses brand yellow (#FEF0BC) in components — not these tokens.
- * Project pills: pillStatus (accent bg /50 + theme-aware text), pillDefault (gray /5 + theme text).
+ * Shared theme class fragments (Light / Dark uiTheme) — Pixel Pop.
+ * All colours resolve to the central tokens in src/index.css (--color-mos-*).
+ *
+ * Accent roles:
+ *  - Accent (hot pink #F446A1; deep pink #C2186F as text on light): interactive only — buttons, focus,
+ *    open/active indicators, links, checks.
+ *  - Periwinkle role (sky blue #79BFE0): informational chips (status pills), soft tints.
+ *  - Lime role (cyan #4CBBDC): the "live" dot. Tomato role (hot pink): close light. Butter role (lemon #FFF25C): selection / hover.
  */
 
-const ACCENT_LIGHT = '#82ADB5'
-const ACCENT_DARK = '#ACDEE7'
+/* CSS vars, so inline styles follow the theme's tokens */
+const ACCENT_LIGHT = 'var(--color-mos-accent-text)'
+const ACCENT_DARK = 'var(--color-mos-accent-night)'
 
 /** Tailwind class fragments for interactive accent UI (buttons, pulses; informational chips use contentTokens.pill*). */
 export function accentTokens(uiTheme) {
   const dark = uiTheme === 'dark'
   return {
     hex: dark ? ACCENT_DARK : ACCENT_LIGHT,
-    /** Labels on accent fills — dark charcoal reads on both aqua/teal surfaces */
-    textOnAccent: 'text-[#23262D]',
-    btnSolid: dark ? 'bg-[#ACDEE7]' : 'bg-[#82ADB5]',
-    btnTint: dark ? 'bg-[#ACDEE7]/15' : 'bg-[#82ADB5]/15',
-    borderAccent: dark ? 'border-[#ACDEE7]/35' : 'border-[#82ADB5]/35',
-    borderAccentSoft: dark ? 'border-[#ACDEE7]/25' : 'border-[#82ADB5]/25',
-    ringAccentTop: dark ? 'border-t-2 border-t-[#ACDEE7]' : 'border-t-2 border-t-[#82ADB5]',
-    spinnerRingAccent: dark ? 'border-t-[#ACDEE7]' : 'border-t-[#82ADB5]',
-    pulseDot: dark ? 'bg-[#ACDEE7]' : 'bg-[#82ADB5]',
+    /** Labels on accent fills — black on hot pink (5.4:1) in both themes */
+    textOnAccent: dark ? 'text-mos-on-accent-night' : 'text-mos-on-accent',
+    btnSolid: dark ? 'mos-btn bg-mos-accent-night' : 'mos-btn bg-mos-accent',
+    btnTint: dark ? 'mos-chip bg-mos-accent-night/15' : 'mos-chip bg-mos-accent/10',
+    borderAccent: dark ? 'border-mos-accent-night/40' : 'border-mos-accent/35',
+    borderAccentSoft: dark ? 'border-mos-accent-night/25' : 'border-mos-accent/20',
+    ringAccentTop: dark ? 'border-t-2 border-t-mos-accent-night' : 'border-t-2 border-t-mos-accent',
+    spinnerRingAccent: dark ? 'border-t-mos-accent-night' : 'border-t-mos-accent',
+    pulseDot: dark ? 'bg-mos-accent-night' : 'bg-mos-accent',
+    focusRing: dark ? 'focus-visible:ring-mos-accent-night' : 'focus-visible:ring-mos-accent',
+    /** "Live" indicator — lime with a hairline so it reads on light surfaces */
+    liveDot: dark ? 'bg-mos-lime' : 'bg-mos-lime ring-1 ring-mos-ink/30',
   }
 }
 
 export function windowChrome(uiTheme) {
   const dark = uiTheme === 'dark'
   return {
-    shell: dark
-      ? 'border border-white/10 bg-[#2E3137] text-[#F9F9F7] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.55)]'
-      : 'border border-black/10 bg-[#F9F9F7] text-[#23262D] shadow-2xl',
-    titleBar: dark
-      ? 'border-b border-white/10 bg-[#2E3137]'
-      : 'border-b border-black/[0.06] bg-[#F9F9F7]',
-    body: dark ? 'bg-[#2E3137]' : 'bg-[#F9F9F7]',
-    bodyImagePreview: dark ? 'bg-[#1e2128]' : 'bg-[#fafafa]',
+    // Glass (fill, blur, rim, shadow, title-bar fill and divider) comes only from .mos-window /
+    // .mos-titlebar / .mos-win-body in src/index.css; these classes add text colour and border widths.
+    shell: dark ? 'mos-window mos-win-glare border text-mos-paper' : 'mos-window mos-win-glare border text-mos-ink',
+    titleBar: 'mos-titlebar border-b',
+    body: 'mos-win-body',
+    bodyImagePreview: dark ? 'bg-mos-night-2' : 'bg-mos-paper',
   }
 }
 
@@ -42,46 +49,34 @@ export function windowChrome(uiTheme) {
 export function contentTokens(uiTheme) {
   const dark = uiTheme === 'dark'
   return {
-    surface: dark ? 'bg-[#2E3137]' : 'bg-[#F9F9F7]',
-    surfaceAlt: dark ? 'bg-[#363b44]' : 'bg-white',
+    surface: dark ? 'mos-win-surface bg-mos-ink' : 'mos-win-surface bg-mos-surface',
+    surfaceAlt: dark ? 'bg-mos-raised' : 'bg-mos-paper',
     /** Primary body / headings */
-    text: dark ? 'text-[#F9F9F7]' : 'text-[#23262D]',
+    text: dark ? 'text-mos-paper' : 'text-mos-ink',
     /** Secondary labels, dates, supporting lines */
-    textMuted: dark ? 'text-[#F9F9F7]/70' : 'text-[#23262D]/70',
-    /** Meta / tertiary (explicit hex on light for stable contrast) */
-    textSubtle: dark ? 'text-[#A3A6AD]' : 'text-[#4A4D55]',
+    textMuted: dark ? 'text-mos-paper/70' : 'text-mos-slate',
+    /** Meta / tertiary */
+    textSubtle: dark ? 'text-mos-ash' : 'text-mos-slate',
     /** Emphasis titles — same as primary, never pure black */
-    textStrong: dark ? 'text-[#F9F9F7]' : 'text-[#23262D]',
-    border: dark ? 'border-[#F9F9F7]/10' : 'border-[#23262D]/10',
-    borderMuted: dark ? 'border-[#F9F9F7]/15' : 'border-[#23262D]/15',
-    /** Status labels — bg /50 (0.5); text follows theme (light bg → charcoal, dark bg → warm white) */
-    pillStatus: dark
-      ? 'border border-[#ACDEE7]/40 bg-[#ACDEE7]/50 text-[#F9F9F7]'
-      : 'border border-[#82ADB5]/30 bg-[#82ADB5]/50 text-[#23262D]',
-    /** Tools, roles, tech tags — neutral translucent gray */
-    pillDefault: dark
-      ? 'border border-[#F9F9F7]/10 bg-[#F9F9F7]/5 text-[#F9F9F7]'
-      : 'border border-[#23262D]/10 bg-[#23262D]/5 text-[#23262D]',
-    /** Minimal scrollbars — transparent track, subtle gray thumb (project windows + CV) */
-    scrollRoot:
-      '[scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full ' +
-      (dark
-        ? '[scrollbar-color:rgba(249,249,247,0.2)_transparent] [&::-webkit-scrollbar-thumb]:bg-[#F9F9F7]/20'
-        : '[scrollbar-color:rgba(35,38,45,0.2)_transparent] [&::-webkit-scrollbar-thumb]:bg-[#23262D]/20'),
-    scrollRootThin:
-      '[scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full ' +
-      (dark
-        ? '[scrollbar-color:rgba(249,249,247,0.2)_transparent] [&::-webkit-scrollbar-thumb]:bg-[#F9F9F7]/20'
-        : '[scrollbar-color:rgba(35,38,45,0.2)_transparent] [&::-webkit-scrollbar-thumb]:bg-[#23262D]/20'),
+    textStrong: dark ? 'text-mos-paper' : 'text-mos-ink',
+    border: dark ? 'border-mos-paper/10' : 'border-mos-ink/10',
+    borderMuted: dark ? 'border-mos-paper/15' : 'border-mos-ink/15',
+    /** Status labels — sky blue, informational (.mos-pill-status in src/index.css) */
+    pillStatus: 'mos-chip mos-pill-status border',
+    /** Tools, roles, tech tags — neutral pill (.mos-pill in src/index.css) */
+    pillDefault: 'mos-chip mos-pill border',
+    /** Minimal scrollbars (.mos-scroll / .mos-scroll-thin in src/index.css) */
+    scrollRoot: 'mos-scroll',
+    scrollRootThin: 'mos-scroll-thin',
     /** Remap Tailwind gray utilities inside Mac window bodies (Light + Dark) */
     contentProse: dark ? 'window-content-dark' : 'window-content-light',
 
-    /** Content accent — checklists, selection chrome, CV bullets (Light #82ADB5 / Dark #ACDEE7) */
+    /** Content accent — checklists, selection chrome, CV bullets (pink) */
     contentAccentHex: dark ? ACCENT_DARK : ACCENT_LIGHT,
-    contentAccentText: dark ? 'text-[#ACDEE7]' : 'text-[#82ADB5]',
-    contentAccentTintBg: dark ? 'bg-[#ACDEE7]/12' : 'bg-[#82ADB5]/12',
-    contentAccentTintBorder: dark ? 'border-[#ACDEE7]/25' : 'border-[#82ADB5]/25',
+    contentAccentText: dark ? 'text-mos-accent-night' : 'text-mos-accent-text',
+    contentAccentTintBg: dark ? 'bg-mos-accent-night/12' : 'bg-mos-accent/[0.07]',
+    contentAccentTintBorder: dark ? 'border-mos-accent-night/30' : 'border-mos-accent/25',
     /** CV / custom ::before list dot */
-    contentAccentBulletBefore: dark ? 'before:bg-[#ACDEE7]' : 'before:bg-[#82ADB5]',
+    contentAccentBulletBefore: dark ? 'before:bg-mos-accent-night' : 'before:bg-mos-accent',
   }
 }

@@ -3,12 +3,12 @@ import { createPortal } from 'react-dom'
 
 const CURSOR_GAP_PX = 8
 
-/** Desktop folder cursor tooltip — solid brand butter (not project content tokens). */
+/** Desktop folder cursor tooltip — the same small glass as the Dock tooltip (.mos-tooltip in src/index.css). */
 // eslint-disable-next-line react-refresh/only-export-components -- helper shares pill classes with folder chrome
 export function cursorTipPillClass() {
   return [
-    'inline-flex max-w-[min(280px,calc(100vw-48px))] items-center rounded-full',
-    'border border-[#23262D]/12 bg-[#FEF0BC] px-4 py-1.5 text-left text-[11px] font-medium leading-snug text-[#23262D]',
+    'mos-tooltip inline-flex max-w-[min(280px,calc(100vw-48px))] items-center rounded-full',
+    'border px-4 py-1.5 text-left text-[11px] font-medium leading-snug',
   ].join(' ')
 }
 
