@@ -267,31 +267,6 @@
   background: radial-gradient(160px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 70%);
 }
 
-/* ── Full-name logo: original colours with the Dock's glass finish on top (IdentityNameSticker.jsx) ── */
-:root { --mos-logo-sheen-a: 0.45; }
-:root[data-theme='dark'] { --mos-logo-sheen-a: 0.2; }
-:root .mos-logo-layer {
-  position: absolute; inset: 0; pointer-events: none;
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
-}
-:root .mos-logo-shadow {
-  background: var(--mos-shadow-2);
-  transform: translateY(8px);
-  filter: blur(10px);
-  opacity: 0.7;
-}
-:root .mos-logo-sheen {
-  background: linear-gradient(180deg, rgb(var(--mos-hl) / var(--mos-logo-sheen-a)), rgb(var(--mos-hl) / 0) 50%);
-}
-:root .mos-logo-glare {
-  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, -20%), rgb(var(--mos-hl) / calc(var(--mos-glare-alpha) * 0.6)), rgb(var(--mos-hl) / 0) 70%);
-}
-:root .mos-logo-edge { filter: url(#mos-logo-edge); }
-:root .mos-logo-flood-hl { flood-color: rgb(var(--mos-hl) / calc(var(--mos-reflex) * 0.95)); }
-:root .mos-logo-flood-shade { flood-color: rgb(0 0 0 / calc(var(--mos-reflex-dark) * 0.35)); }
-:root .mos-logo-flood-rim { flood-color: rgb(var(--mos-hl) / calc(var(--mos-reflex) * 0.5)); }
-
 /* Tile bevel: edge light only — no wash over the artwork, so icons stay solid at every scale */
 :root .mos-tile::after {
   content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
@@ -731,8 +706,8 @@ body,
   align-items: flex-end;
 }
 .mos-desk-logo-cell > .mos-flow-logo,
-.mos-flow-logo > [role='button'],
-.mos-flow-logo > [role='button'] > div {
+.mos-flow-logo > .mos-logo-wrap,
+.mos-flow-logo > .mos-logo-wrap > div {
   display: flex;
   justify-content: center;
   width: 100%;
@@ -744,6 +719,87 @@ body,
   /* The dots float clear of the Dock: their centre sits ~28px above the Dock's top edge. */
   bottom: calc(var(--mos-dock-reserve) + 8px);
   z-index: 1;
+}
+
+/* ───────────────────────── Stickers (DesktopStickers.jsx, IdentityNameSticker.jsx) ──────────
+   Flat, like stickers on a laptop: the artwork as supplied, no glass (glass is for the OS chrome).
+   One soft shadow, shared by every sticker and the name logo, lifts them off the wallpaper in Light
+   and Dark alike. */
+.mos-sticker {
+  display: block;
+  height: auto;
+  max-width: none;
+  filter: var(--mos-sticker-shadow);
+}
+:root {
+  --mos-sticker-shadow: drop-shadow(0 6px 12px rgb(0 0 0 / 0.16));
+}
+
+/* Name logo (IdentityNameSticker.jsx): the supplied artwork, recoloured per theme (two baked images
+   in src/assets/logo/, same shape and pixels, only the outline colour differs).
+   Light: as drawn — butter-yellow letters with an ink outline, like Locked In! and See Ya Tomorrow!.
+   Dark: the ink outline would vanish into the night wallpaper, so it takes the night glow cyan
+   (#4CBBDC, --color-mos-glow-night); the yellow letters stay. The Dark image fades in over the Light one on theme change. */
+.mos-logo-art {
+  position: absolute;
+  inset: 0;
+  filter: var(--mos-sticker-shadow);
+}
+.mos-logo-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  transition: opacity 0.3s ease;
+}
+.mos-logo-art > .mos-logo-dark { opacity: 0; }
+:root[data-theme='dark'] .mos-logo-art > .mos-logo-dark { opacity: 1; }
+
+/* Free desktop (1368px+): they drag like the folders (DraggableDesktopItem); their default spots are
+   DEFAULT_DESK_LAYOUT in constants/projects.js. Widths follow the window's width and height. */
+.mos-sticker--locked-in.mos-sticker-desk {
+  width: min(13.5vw, 22vh);
+  rotate: -8deg;
+}
+.mos-sticker--see-ya.mos-sticker-desk {
+  width: min(17vw, 30vh);
+  rotate: 4deg;
+}
+
+/* Flow desktop: the stickers' own page, last in the pager. Sized to the page itself (container units),
+   so it scales with every phone: Locked In! up top, See Ya Tomorrow! in the bottom-right corner. */
+.mos-sticker-page {
+  container-type: size;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+.mos-sticker-page .mos-sticker {
+  position: absolute;
+}
+.mos-sticker-page .mos-sticker--locked-in {
+  top: 6cqh;
+  left: 10cqw;
+  width: min(58cqw, 46cqh, 280px);
+  rotate: -7deg;
+}
+.mos-sticker-page .mos-sticker--see-ya {
+  right: 0;
+  bottom: 2cqh;
+  width: min(72cqw, 72cqh, 340px);
+  rotate: 4deg;
+}
+@container (orientation: landscape) {
+  .mos-sticker-page .mos-sticker--locked-in {
+    top: 2cqh;
+    left: 12cqw;
+    width: min(30cqw, 82cqh, 280px);
+  }
+  .mos-sticker-page .mos-sticker--see-ya {
+    bottom: 2cqh;
+    width: min(44cqw, 120cqh, 400px);
+  }
 }
 
 /* Lock screen clock: its fluid size range. LockScreen caps it further so the face on screen

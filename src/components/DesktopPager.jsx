@@ -7,7 +7,7 @@ const CELL_H_GUESS = 140
 /** Room for the page dots between the items and the Dock (matches .mos-pager-dots in index.css). */
 const DOTS_H = 40
 /** Full-name logo artwork ratio (IdentityNameSticker). */
-const LOGO_RATIO = 2441 / 2248
+const LOGO_RATIO = 19250 / 17603
 const LOGO_MAX_W = 270
 
 const clamp = (min, v, max) => Math.min(max, Math.max(min, v))
@@ -49,6 +49,12 @@ function planPages(items, pageGroups, box, cellH) {
   for (const group of groups) {
     let page = null
     for (const id of group) {
+      // A full-page item (the stickers) has a page of its own.
+      if (items.find((it) => it.id === id)?.fullPage) {
+        page = { ids: [id], free: 0 }
+        pages.push(page)
+        continue
+      }
       const isLogo = items.find((it) => it.id === id)?.group === 'identity'
       const need = isLogo ? logoSpanC * logoSpanR : 1
       if (!page || page.free < need) {
@@ -71,7 +77,8 @@ function planPages(items, pageGroups, box, cellH) {
  * - A window sheet covering the desk hides the dots.
  * - Items stay where the page puts them; a tap opens them (free dragging is a desktop thing).
  *
- * `items`: [{ id, group: 'identity' | 'projects' | 'shared', node }].
+ * `items`: [{ id, group: 'identity' | 'projects' | 'shared' | 'stickers', node, fullPage? }].
+ * A `fullPage` item fills a page by itself and lays itself out (the sticker page).
  */
 export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light', dotsHidden = false }) {
   const scrollerRef = useRef(null)
@@ -205,7 +212,17 @@ export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light'
         className="mos-pager absolute inset-0 flex"
         onScroll={onScroll}
       >
-        {pages.map((ids, p) => (
+        {pages.map((ids, p) =>
+          ids.length === 1 && byId[ids[0]]?.fullPage ? (
+            <section
+              key={p}
+              aria-label={`Desktop, page ${p + 1} of ${pageCount}`}
+              className="mos-desk-flow relative h-full w-full shrink-0"
+              style={{ display: 'block' }}
+            >
+              {byId[ids[0]].node}
+            </section>
+          ) : (
           <section
             key={p}
             aria-label={`Desktop, page ${p + 1} of ${pageCount}`}
@@ -248,7 +265,8 @@ export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light'
               )
             })}
           </section>
-        ))}
+          ),
+        )}
         {/* Measures the Dock's room (--mos-dock-reserve) for the page plan */}
         <div ref={dockProbeRef} aria-hidden className="pointer-events-none invisible absolute h-[var(--mos-dock-reserve)] w-px" />
       </div>

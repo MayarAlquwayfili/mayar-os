@@ -4,8 +4,6 @@ import AppIconQaffatek from '../assets/AppIconQaffatek.svg'
 import AppIconRECLAB from '../assets/RECLAB/AppIconRECLAB.svg'
 import AppIconSuhail from '../assets/Suhail/AppIconSuhail.png'
 import TerminalIcon from '../assets/pixel/AppIconTerminalGolden.png'
-import ManualFolderIconLight from '../assets/pixel/ManuaFloder.svg'
-import ManualFolderIconDark from '../assets/pixel/ManuaFloderDark.svg'
 import { accentTokens } from '../utils/windowContentTheme'
 import { useGlare } from '../hooks/useGlare'
 
@@ -21,18 +19,11 @@ const DOCK_APPS = [
   { id: 'Qaffatek', label: 'Qaffatek', icon: AppIconQaffatek, iconFit: 'cover' },
   { id: 'RECLAB', label: 'RECLAB', icon: AppIconRECLAB, iconFit: 'cover' },
   { id: 'Terminal', label: 'Terminal', icon: TerminalIcon, iconFit: 'cover', pinned: false },
-  {
-    id: 'How to Work with Me',
-    label: 'Manual',
-    icon: ManualFolderIconLight,
-    iconFit: 'contain',
-  },
 ]
 
 /** Pinned apps sit left of the divider; unpinned ones (Terminal) sit right of it. */
-const DOCK_CORE_APPS = DOCK_APPS.filter((a) => a.id !== 'How to Work with Me' && a.icon && a.pinned !== false)
+const DOCK_CORE_APPS = DOCK_APPS.filter((a) => a.icon && a.pinned !== false)
 const DOCK_UNPINNED_APPS = DOCK_APPS.filter((a) => a.icon && a.pinned === false)
-const DOCK_MANUAL_APP = DOCK_APPS.find((a) => a.id === 'How to Work with Me')
 
 function isWindowOpenOnDesktop(openWindows, id) {
   const w = openWindows.find((o) => o.id === id)
@@ -50,14 +41,7 @@ function DockTile({
   uiTheme = 'light',
 }) {
   const A = accentTokens(uiTheme)
-  const resolvedIcon =
-    id === 'How to Work with Me'
-      ? uiTheme === 'dark'
-        ? ManualFolderIconDark
-        : ManualFolderIconLight
-      : uiTheme === 'dark' && iconDark
-        ? iconDark
-        : icon
+  const resolvedIcon = uiTheme === 'dark' && iconDark ? iconDark : icon
 
   return (
     <div className="group relative flex flex-col items-center">
@@ -106,16 +90,11 @@ function DockTile({
   )
 }
 
-const manualEnter = { opacity: 0, scale: 0.72, y: 18 }
-const manualAnim = { opacity: 1, scale: 1, y: 0 }
-const manualExit = { opacity: 0, scale: 0.72, y: 14 }
-
 export default function Dock({
   openWindows = [],
   onOpen,
   supplementalApps = [],
   uiTheme = 'light',
-  manualUnlocked = false,
 }) {
   useGlare(true)
   const trailingApps = [...DOCK_UNPINNED_APPS, ...supplementalApps]
@@ -137,27 +116,6 @@ export default function Dock({
           />
         </motion.div>
       ))}
-
-      <AnimatePresence mode="popLayout" initial={false}>
-        {manualUnlocked && DOCK_MANUAL_APP ? (
-          <motion.div
-            key="dock-manual"
-            layout="position"
-            initial={manualEnter}
-            animate={manualAnim}
-            exit={manualExit}
-            transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.65 }}
-          >
-            <DockTile
-              {...DOCK_MANUAL_APP}
-              openWindows={openWindows}
-              onOpen={onOpen}
-              iconFit={DOCK_MANUAL_APP.iconFit ?? 'contain'}
-              uiTheme={uiTheme}
-            />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
 
       {/* Divider between pinned and unpinned apps: centred on the icon row, only while that group has apps. */}
       <AnimatePresence initial={false}>

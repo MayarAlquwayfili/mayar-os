@@ -103,7 +103,7 @@ export default function AboutCard({ uiTheme = 'light', onClose }) {
 
           {/* Signature line: semantic token --color-mos-signature (deep pink light, hot pink dark). */}
           <p className={`mt-6 text-[12px] italic ${uiTheme === 'dark' ? 'text-mos-signature-night' : 'text-mos-signature'}`}>
-            Not a waste of time. I had fun.
+            Not a waste of time. I had fun doing it!
           </p>
         </div>
       </section>

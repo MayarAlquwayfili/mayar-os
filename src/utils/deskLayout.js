@@ -13,8 +13,12 @@ const STORAGE_KEY = 'mayar-os:desk-layout'
 /** Room a desk item takes, so a restored position never pushes it off the desktop. */
 const ITEM_W = 132
 const ITEM_H = 140
-/** Items larger than a folder (the name logo). */
-const ITEM_SIZE = { identity: { w: 270, h: 300 } }
+/** Items larger than a folder (the name logo, the stickers). */
+const ITEM_SIZE = {
+  identity: { w: 270, h: 300 },
+  'sticker-locked-in': { w: 240, h: 270 },
+  'sticker-see-ya': { w: 330, h: 165 },
+}
 const LEGACY_FLOW_PREFIX = 'flow:'
 
 function read() {
@@ -26,17 +30,22 @@ function read() {
   }
 }
 
+/** A position given as fractions of a desktop of `w` × `h`, in px, clamped inside it. */
+export function deskXYFromFraction(id, fx, fy, w, h) {
+  const size = ITEM_SIZE[id] ?? { w: ITEM_W, h: ITEM_H }
+  return {
+    x: Math.round(Math.min(Math.max(0, fx * w), Math.max(0, w - size.w))),
+    y: Math.round(Math.min(Math.max(0, fy * h), Math.max(0, h - size.h))),
+  }
+}
+
 /** Saved positions in px for a desktop of `w` × `h`, clamped inside it. */
 export function readDeskLayout(w, h) {
   const out = {}
   for (const [id, p] of Object.entries(read())) {
     if (id.startsWith(LEGACY_FLOW_PREFIX)) continue
     if (!Number.isFinite(p?.fx) || !Number.isFinite(p?.fy)) continue
-    const size = ITEM_SIZE[id] ?? { w: ITEM_W, h: ITEM_H }
-    out[id] = {
-      x: Math.round(Math.min(Math.max(0, p.fx * w), Math.max(0, w - size.w))),
-      y: Math.round(Math.min(Math.max(0, p.fy * h), Math.max(0, h - size.h))),
-    }
+    out[id] = deskXYFromFraction(id, p.fx, p.fy, w, h)
   }
   return out
 }

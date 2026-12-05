@@ -11,10 +11,6 @@ import QaffatekUserFlowPdf from '../assets/Qaffatek/docs/Qaffatek_UserFlow.pdf'
 import PdfEmbed from './PdfEmbed'
 import { contentTokens } from '../utils/windowContentTheme'
 
-const Q_PURPLE = '#7B3FF2'
-const Q_ORANGE = '#FF6B2B'
-const Q_GREEN  = '#10B981'
-
 const META_KEY = 'text-[10px] font-medium uppercase tracking-[0.09em] text-gray-400 mb-1'
 const META_VAL = 'text-[13px] font-medium text-gray-900'
 
@@ -52,6 +48,9 @@ function InlineMockup({ src, alt }) {
 
 export default function QaffatekContent({ uiTheme = 'light' }) {
   const T = contentTokens(uiTheme)
+  /** Character titles (The Weld / Bint / Ajouz): Qaffatek navy in light; the shared light foreground in dark. */
+  const characterTitle =
+    uiTheme === 'dark' ? { className: 'text-gray-900', style: undefined } : { className: '', style: { color: '#0f0a1e' } }
   const scrollRef = useRef(null)
 
   const [reduceMotion, setReduceMotion] = useState(
@@ -504,14 +503,13 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           >
             <div className="min-w-0">
               <p
-                className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-4"
-                style={{ color: Q_PURPLE }}
+                className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-4"
               >
                 2.3.1 The Weld
               </p>
               <h2
-                className="text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7"
-                style={{ color: '#0f0a1e' }}
+                className={`text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
+                style={characterTitle.style}
               >
                 The<br />Weld.
               </h2>
@@ -529,14 +527,13 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           >
             <div className="min-w-0">
               <p
-                className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-4"
-                style={{ color: Q_ORANGE }}
+                className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-4"
               >
                2.3.2 The Bint
               </p>
               <h2
-                className="text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7"
-                style={{ color: '#0f0a1e' }}
+                className={`text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
+                style={characterTitle.style}
               >
                 The<br />Bint.
               </h2>
@@ -554,14 +551,13 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
           >
             <div className="min-w-0">
               <p
-                className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-4"
-                style={{ color: Q_GREEN }}
+                className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-4"
               >
               2.3.3 The Ajouz
               </p>
               <h2
-                className="text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7"
-                style={{ color: '#0f0a1e' }}
+                className={`text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
+                style={characterTitle.style}
               >
                 The<br />Ajouz.
               </h2>

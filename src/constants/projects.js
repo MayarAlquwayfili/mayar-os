@@ -1,6 +1,7 @@
 import SideBFolderIcon from '../assets/pixel/SideBFolder.svg'
 import BrwchaFolderIcon from '../assets/pixel/BrwchaFolder.svg'
 import PdfFloderIcon from '../assets/pixel/PdfFloder.svg'
+import { deskXYFromFraction } from '../utils/deskLayout'
 
 
 // ─── Tool stacks ──────────────────────────────────────────────────────────────
@@ -57,48 +58,49 @@ export const SIDE_B_ALBUM_IMAGES = {
 
 // ─── Organic desktop placement (percent → safe rect below menu / above dock) ─
 
-/** Mirrors App shell geometry — desktop icons clamp inside this footprint. */
-export const DESKTOP_SAFE = {
-  MENU_BAR_PX: 28,
-  DOCK_SAFE_PX: 96,
-  FOLDER_W: 132,
-  FOLDER_H: 128,
-}
+/** Menu bar height: the desk area (which default spots are fractions of) starts below it. */
+const MENU_BAR_PX = 28
 
 /**
- * Maps design percentages (0–100 along width / height) into pixel `left`/`top` for a ~132×128 folder,
- * clamped so nothing sits under the menu bar or dock.
+ * Default desk layout (free desktop, 1368px and wider), as fractions of the desk area — the visitor's
+ * own drags (utils/deskLayout) take over from these. Mayar's arrangement: Locked In! top-left, the
+ * folders across the left half, the name logo in the middle, the shared folders to the right and
+ * See Ya Tomorrow! low on the right. Same units as saved drags, so the layout scales with the screen.
  */
-export function desktopXYFromPercent(pctX, pctY, vw, vh) {
-  const M = DESKTOP_SAFE.MENU_BAR_PX
-  const D = DESKTOP_SAFE.DOCK_SAFE_PX
-  const FW = DESKTOP_SAFE.FOLDER_W
-  const FH = DESKTOP_SAFE.FOLDER_H
-  const safeW = Math.max(0, vw - FW)
-  const safeH = Math.max(0, vh - M - D - FH)
-  let x = Math.round((pctX / 100) * safeW)
-  let y = Math.round(M + (pctY / 100) * safeH)
-  x = Math.max(0, Math.min(x, Math.max(0, vw - FW)))
-  y = Math.max(M, Math.min(y, Math.max(M, vh - D - FH)))
-  return { x, y }
+export const DEFAULT_DESK_LAYOUT = {
+  'sticker-locked-in': { fx: 0.0487, fy: 0.0886 },
+  brewcha: { fx: 0.059, fy: 0.4235 },
+  'side-b': { fx: 0.2095, fy: 0.2749 },
+  cv: { fx: 0.4132, fy: 0.139 },
+  identity: { fx: 0.4253, fy: 0.3063 },
+  v60: { fx: 0.6765, fy: 0.4278 },
+  notion: { fx: 0.7685, fy: 0.1968 },
+  figma: { fx: 0.8501, fy: 0.3615 },
+  'sticker-see-ya': { fx: 0.7671, fy: 0.6834 },
 }
 
-/** Desktop draggable folders — scatter % (see brief). */
+/** Default spot of one desk item, in px, for a `vw` × `vh` window. */
+export function defaultDeskXY(id, vw, vh) {
+  const { fx, fy } = DEFAULT_DESK_LAYOUT[id]
+  return deskXYFromFraction(id, fx, fy, vw, vh - MENU_BAR_PX)
+}
+
+/** Project folders' default spots. */
 export function getOrganicDesktopFolderPositions(vw, vh) {
   return {
-    'side-b': desktopXYFromPercent(61, 13, vw, vh),
-    cv: desktopXYFromPercent(31, 27, vw, vh),
-    brewcha: desktopXYFromPercent(10, 49, vw, vh),
+    'side-b': defaultDeskXY('side-b', vw, vh),
+    cv: defaultDeskXY('cv', vw, vh),
+    brewcha: defaultDeskXY('brewcha', vw, vh),
   }
 }
 
-/** Post-onboarding admin items — scatter % (see brief). */
+/** Name logo and shared folders' default spots. */
 export function getOrganicAdminLayout(vw, vh) {
   return {
-    identitySticker: desktopXYFromPercent(82, 75, vw, vh),
-    notion: desktopXYFromPercent(67, 82, vw, vh),
-    figma: desktopXYFromPercent(88, 56, vw, vh),
-    v60: desktopXYFromPercent(71, 59, vw, vh),
+    identitySticker: defaultDeskXY('identity', vw, vh),
+    notion: defaultDeskXY('notion', vw, vh),
+    figma: defaultDeskXY('figma', vw, vh),
+    v60: defaultDeskXY('v60', vw, vh),
   }
 }
 

@@ -16,13 +16,14 @@ import BrewchaContent from './components/BrewchaContent'
 import SideBFolderContent from './components/SideBFolderContent'
 import SideBAlbumContent from './components/SideBAlbumContent'
 import ImagePreviewContent from './components/ImagePreviewContent'
-import HowToWorkContent from './components/HowToWorkContent'
 import QaffatekContent from './components/QaffatekContent'
 import SuhailContent from './components/SuhailContent'
 import DraggableDesktopItem from './components/DraggableDesktopItem'
 import DesktopPager from './components/DesktopPager'
+import { DesktopStickers, StickerPage } from './components/DesktopStickers'
+import { STICKERS, getDefaultStickerLayout } from './constants/stickers'
 import AdminFolderCursorTip from './components/AdminFolderCursorTip'
-import AdminNotifications from './components/AdminNotifications'
+import SharedSpacePopup from './components/SharedSpacePopup'
 import IdentityNameSticker from './components/IdentityNameSticker'
 import OfflineOverlay from './components/OfflineOverlay'
 import LockScreen from './components/LockScreen'
@@ -44,7 +45,7 @@ import {
   getOrganicAdminLayout,
   getOrganicDesktopFolderPositions,
 } from './constants/projects'
-import { INITIAL_MANUAL_TASKS } from './constants/manualTasks'
+import { readSharedFolders, saveSharedFolders } from './utils/sharedFolders'
 import { windowChrome, contentTokens } from './utils/windowContentTheme'
 import { playDesktopDropSfx, preloadDesktopMountSfx } from './utils/desktopDropSfx'
 import { getNotificationSfx } from './utils/notificationSfx'
@@ -54,14 +55,13 @@ import { resetTerminalSession } from './utils/terminalSession'
 
 /** Desktop folder unlock stagger (CSS animation-delay only; single mount SFX on Accept) — Dock is unaffected */
 const FOLDER_REVEAL_STAGGER_S = 0.085
-const FOLDER_REVEAL_DURATION_S = 0.38
 const FOLDER_REVEAL_STAGGER_MS = Math.round(FOLDER_REVEAL_STAGGER_S * 1000)
-const FOLDER_REVEAL_DURATION_MS = Math.round(FOLDER_REVEAL_DURATION_S * 1000)
 /** Accept loading overlay duration before folder reveal + mount SFX. */
 const ACCEPT_LOADING_MS = 2000
-/** Delay after reveal before opening Manual (last folder stagger + pop + buffer). */
-const MANUAL_OPEN_AFTER_FOLDER_REVEAL_MS =
-  (DESKTOP_FOLDERS.length - 1) * FOLDER_REVEAL_STAGGER_MS + FOLDER_REVEAL_DURATION_MS + 120
+/** The shared folders invitation opens on its own after the visitor closes their first project window. */
+const PROJECT_WINDOW_TITLES = new Set(['Suhail', 'Moheetik', 'Qaffatek', 'RECLAB', 'Brewcha', 'Side B'])
+/** Pause after that window closes, so the invitation does not land on top of the close animation. */
+const SHARED_OFFER_DELAY_MS = 2500
 
 /** Post-admin-flow desktop items — share selection state with standard folders. */
 const DESKTOP_ITEM_FRAME_BASE =
@@ -707,6 +707,8 @@ function CVContent({ uiTheme = 'light' }) {
             <a href="https://github.com/MayarAlquwayfili" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">GitHub</a>
             &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
             <a href="https://mayaralquwayfili.github.io/mayar-os/" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">Portfolio</a>
+            &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
+            <a href="https://www.behance.net/mayaralquway" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">Behance</a>
           </p>
         </header>
 
@@ -917,7 +919,6 @@ function focusTerminalInput() {
 
 // Per-title window presets: { w, h, centered }
 const WINDOW_PRESETS = {
-  'How to Work with Me': { w: 440, h: 560, centered: true },
   Terminal: { w: 640, h: 420, centered: true },
   /** Suhail — wide enough for the 0.8fr / 1.2fr split, embedded PDF toolbars and paired screens. */
   Suhail: { w: 1200, h: 720, centered: true },
@@ -943,8 +944,6 @@ function MacWindow({
   sideBAlbumKey,
   imagePreview,
   uiTheme = 'light',
-  manualTasks,
-  setManualTasks,
   /** Small or touch screens: the window is a sheet between the menu bar and the Dock; no drag or resize. */
   sheet = false,
 }) {
@@ -1314,13 +1313,7 @@ function MacWindow({
           <CVContent uiTheme={uiTheme} />
         ) : title === 'Terminal' ? (
           <TerminalContent uiTheme={uiTheme} onClose={onClose} />
-        ) : variant === 'notion-slider' ? null : title === 'How to Work with Me' ? (
-          <HowToWorkContent
-            uiTheme={uiTheme}
-            items={manualTasks}
-            onSetItems={setManualTasks}
-          />
-        ) : (
+        ) : variant === 'notion-slider' ? null : (
           <div
             className={`p-6 text-sm ${uiTheme === 'dark' ? 'text-mos-paper/75' : 'text-gray-600'}`}
           >
@@ -1614,6 +1607,7 @@ const FLOW_PAGE_GROUPS = [
   ['identity', 'cv'],
   ['brewcha', 'side-b'],
   ['notion', 'v60', 'figma'],
+  ['stickers'],
 ]
 
 /** Saved-layout ids of the admin layout's draggable items (the name logo is `identity`). */
@@ -1636,15 +1630,20 @@ function getInitialFolderPositions() {
   return Object.fromEntries(Object.entries(organic).map(([id, pos]) => [id, saved[id] ?? pos]))
 }
 
+/** Desktop stickers — their default corners, then wherever the visitor last dragged each one. */
+function getInitialStickerLayout() {
+  const { vw, vh, w, h } = deskArea()
+  const saved = readDeskLayout(w, h)
+  const defaults = getDefaultStickerLayout(vw, vh)
+  return Object.fromEntries(STICKERS.map((s) => [s.id, saved[s.id] ?? defaults[s.id]]))
+}
+
 /** Remember a dragged desk item (free placement only). */
 function rememberDeskItem(id, pos) {
   const { w, h } = deskArea()
   saveDeskItem(id, pos, w, h)
 }
 
-function formatNotifBody(body) {
-  return <span>{body}</span>
-}
 
 export default function App() {
   /** Light / Dark, restored from the last visit (utils/theme). */
@@ -1688,19 +1687,23 @@ export default function App() {
     useWindowManager()
   const [folderPositions, setFolderPositions] = useState(() => getInitialFolderPositions())
   const [adminLayout, setAdminLayout] = useState(() => getInitialAdminLayout())
+  const [stickerLayout, setStickerLayout] = useState(() => getInitialStickerLayout())
 
   /** Manual checklist — fresh defaults every load (no persistence). */
-  const [manualTasks, setManualTasks] = useState(() =>
-    INITIAL_MANUAL_TASKS.map((t) => ({ ...t })),
-  )
 
-  // ─── Admin login flow ─────────────────────────────────────────────────────
-  /** idle → triggering_notifications → waiting_accept → loading → accepted */
-  const [adminFlow, setAdminFlow] = useState('idle')
-  const [adminNotifs, setAdminNotifs] = useState([])
-  /** Bumped once on Accept — DESKTOP_FOLDERS only; triggers staggered unlock CSS animation. */
+  // ─── Shared folders invitation ─────────────────────────────────────────────
+  /**
+   * idle → offered → loading → accepted. A small centred floating window (SharedSpacePopup) offers the
+   * shared folders (Notion, Coffee, Figma). It opens by itself only, 2.5s after the visitor closes their
+   * first project window. Explore reveals the folders; Not now closes it and it never opens again.
+   * Both answers are remembered across visits (utils/sharedFolders).
+   */
+  const [adminFlow, setAdminFlow] = useState(() => (readSharedFolders() === 'accepted' ? 'accepted' : 'idle'))
+  /** Bumped once on Explore — DESKTOP_FOLDERS only; triggers staggered unlock CSS animation. */
   const [desktopFoldersUnlockNonce, setDesktopFoldersUnlockNonce] = useState(0)
   const timeoutsRef = useRef([])
+  /** The invitation opens on its own at most once per visit. */
+  const autoOfferedRef = useRef(false)
 
   const clearAdminTimers = useCallback(() => {
     timeoutsRef.current.forEach((t) => clearTimeout(t))
@@ -1716,61 +1719,28 @@ export default function App() {
     getNotificationSfx()
   }, [])
 
-  useEffect(() => {
-    if (adminFlow !== 'triggering_notifications') return
+  const offerSharedFolders = useCallback(() => {
+    setAdminFlow((f) => (f === 'idle' ? 'offered' : f))
+  }, [])
 
+  /** After the first project window closes, unless the visitor already answered on this or an earlier visit. */
+  const handleWindowClosed = useCallback(
+    (title) => {
+      if (!PROJECT_WINDOW_TITLES.has(title) || autoOfferedRef.current) return
+      autoOfferedRef.current = true
+      if (readSharedFolders()) return
+      timeoutsRef.current.push(setTimeout(offerSharedFolders, SHARED_OFFER_DELAY_MS))
+    },
+    [offerSharedFolders],
+  )
+
+  const handleSharedDismiss = useCallback(() => {
+    if (adminFlow !== 'offered') return
     clearAdminTimers()
-
-    const push = (notif) => {
-      setAdminNotifs((prev) => [
-        ...prev,
-        {
-          id: notif.id,
-          header: notif.header,
-          body: notif.body,
-          isActionable: !!notif.isActionable,
-        },
-      ])
-    }
-
-    queueMicrotask(() => {
-      setAdminNotifs([
-        {
-          id: 'n1',
-          header: 'Mayar OS',
-          body: 'Hello,',
-        },
-      ])
-
-      timeoutsRef.current.push(
-        setTimeout(() => {
-          push({
-            id: 'n2',
-            header: 'Mayar OS',
-            body: 'Welcome to Mayar OS',
-          })
-        }, 1000),
-      )
-
-      timeoutsRef.current.push(
-        setTimeout(() => {
-          push({
-            id: 'n3',
-            header: 'Mayar OS',
-            body: 'Open shared folders?',
-            isActionable: true,
-          })
-          setAdminFlow('waiting_accept')
-        }, 2500),
-      )
-    })
+    saveSharedFolders('dismissed')
+    setAdminFlow('idle')
   }, [adminFlow, clearAdminTimers])
 
-  useEffect(() => {
-    if (adminFlow !== 'accepted') return
-    const t = setTimeout(() => setAdminNotifs([]), 350)
-    return () => clearTimeout(t)
-  }, [adminFlow])
 
   const toggleUiTheme = useCallback(() => {
     setUiTheme((t) => (t === 'light' ? 'dark' : 'light'))
@@ -1787,6 +1757,7 @@ export default function App() {
     if (!deskFlow) {
       setFolderPositions(getInitialFolderPositions())
       setAdminLayout(getInitialAdminLayout())
+      setStickerLayout(getInitialStickerLayout())
     }
   }
 
@@ -1809,6 +1780,11 @@ export default function App() {
 
   const handleFolderPositionChange = useCallback((id, pos) => {
     setFolderPositions((p) => ({ ...p, [id]: pos }))
+    rememberDeskItem(id, pos)
+  }, [])
+
+  const handleStickerPos = useCallback((id, pos) => {
+    setStickerLayout((l) => ({ ...l, [id]: pos }))
     rememberDeskItem(id, pos)
   }, [])
 
@@ -1835,11 +1811,10 @@ export default function App() {
   /** Dock cannot open Manual until the Accept onboarding flow has finished (programmatic open still uses openOrFocusWindow). */
   const handleDockOpen = useCallback(
     (id) => {
-      if (id === 'How to Work with Me' && adminFlow !== 'accepted') return
       openOrFocusWindow(id)
       if (id === 'Terminal') focusTerminalInput()
     },
-    [adminFlow, openOrFocusWindow],
+    [openOrFocusWindow],
   )
 
   /** ⌘K / Ctrl+K opens the Terminal, or focuses it if it is already open (never a duplicate). */
@@ -1857,21 +1832,17 @@ export default function App() {
   }, [isLocked, openOrFocusWindow])
 
   const handleAdminAccept = useCallback(() => {
-    if (adminFlow !== 'waiting_accept') return
+    if (adminFlow !== 'offered') return
     setAdminFlow('loading')
     clearAdminTimers()
     const t = setTimeout(() => {
       setAdminFlow('accepted')
+      saveSharedFolders('accepted')
       setDesktopFoldersUnlockNonce((n) => n + 1)
       playDesktopDropSfx()
-      timeoutsRef.current.push(
-        setTimeout(() => {
-          openOrFocusWindow('How to Work with Me')
-        }, MANUAL_OPEN_AFTER_FOLDER_REVEAL_MS),
-      )
     }, ACCEPT_LOADING_MS)
     timeoutsRef.current.push(t)
-  }, [adminFlow, clearAdminTimers, openOrFocusWindow])
+  }, [adminFlow, clearAdminTimers])
 
   /** The desk items, in reading order: the name logo, the project folders, then the shared folders
    *  (after Accept). Desktop places each one freely; the flow layout pages them (DesktopPager). */
@@ -1886,24 +1857,12 @@ export default function App() {
           initialY={adminLayout.identitySticker.y}
           onPositionChange={handleIdentityStickerPos}
           flow={deskFlow}
-          onCleanClick={
-            adminFlow === 'idle' ? () => setAdminFlow('triggering_notifications') : undefined
-          }
           onInteract={() => setSelectedDesktopItemId(null)}
-          className={`z-[1] cursor-pointer ${deskFlow ? 'mos-flow-logo' : 'active:cursor-grabbing'}`}
+          className={`z-[1] ${deskFlow ? 'mos-flow-logo' : 'cursor-grab active:cursor-grabbing'}`}
           draggingClassName="cursor-grabbing"
         >
-          <div
-            role="button"
-            tabIndex={0}
-            aria-label="Mayar Alquwayfili logo. Click to verify identity and open the workspace invitation."
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' && e.key !== ' ') return
-              e.preventDefault()
-              if (adminFlow !== 'idle') return
-              setAdminFlow('triggering_notifications')
-            }}
-          >
+          {/* Decoration only: the logo drags like the stickers and opens nothing. */}
+          <div className="mos-logo-wrap" role="img" aria-label="Mayar Alquwayfili">
             <IdentityNameSticker uiTheme={uiTheme} />
           </div>
         </DraggableDesktopItem>
@@ -1984,6 +1943,9 @@ export default function App() {
           ),
         }))
       : []),
+    // The stickers' own page, last in the pager (flow desktop only; the free desktop draws
+    // DesktopStickers on the wallpaper instead).
+    ...(deskFlow ? [{ id: 'stickers', group: 'stickers', fullPage: true, node: <StickerPage key="stickers" /> }] : []),
   ]
 
   return (
@@ -2032,10 +1994,13 @@ export default function App() {
             dotsHidden={sheetWindows && openWindows.some((w) => !w.minimized)}
           />
         ) : (
-          // Same stacking order as before: logo, shared folders, project folders.
-          ['identity', 'shared', 'projects'].flatMap((g) =>
-            deskItems.filter((it) => it.group === g).map((it) => it.node),
-          )
+          <>
+            <DesktopStickers positions={stickerLayout} onPositionChange={handleStickerPos} />
+            {/* Same stacking order as before: logo, shared folders, project folders. */}
+            {['identity', 'shared', 'projects'].flatMap((g) =>
+              deskItems.filter((it) => it.group === g).map((it) => it.node),
+            )}
+          </>
         )}
         {openWindows
           .filter((w) => !w.minimized)
@@ -2054,31 +2019,28 @@ export default function App() {
               onClose={() => {
                 if (win.id === 'Terminal') resetTerminalSession()
                 closeWindow(win.id)
+                handleWindowClosed(win.title)
               }}
               onMinimize={() => minimizeWindow(win.id)}
               onFocus={() => bringToFront(win.id)}
               openOrFocusWindow={openOrFocusWindow}
               sheet={sheetWindows}
-              manualTasks={win.title === 'How to Work with Me' ? manualTasks : undefined}
-              setManualTasks={win.title === 'How to Work with Me' ? setManualTasks : undefined}
             />
           ))}
       </main>
 
       <div className="contents" inert={isLocked}>
-        <AdminNotifications
+        <SharedSpacePopup
           uiTheme={uiTheme}
-          items={adminNotifs}
-          adminFlow={adminFlow}
-          formatBody={formatNotifBody}
-          onAccept={handleAdminAccept}
+          state={adminFlow}
+          onExplore={handleAdminAccept}
+          onDismiss={handleSharedDismiss}
         />
 
         <Dock
           uiTheme={uiTheme}
           openWindows={openWindows}
           onOpen={handleDockOpen}
-          manualUnlocked={adminFlow === 'accepted'}
         />
 
         {isAboutOpen && !isLocked ? <AboutCard uiTheme={uiTheme} onClose={closeAbout} /> : null}

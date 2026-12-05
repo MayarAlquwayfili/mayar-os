@@ -98,6 +98,9 @@ function LockAvatar({ src, isDark }) {
  * attempt, answered with a clue toward the clock.
  * Every route into the Desktop marks the visitor as returning (utils/visitor).
  */
+/** Breathing room around the lifted password field (same as the lock screen's 16px rhythm). */
+const LIFT_GAP = 16
+
 export default function LockScreen({
   uiTheme = 'light',
   onUnlock,
@@ -134,11 +137,37 @@ export default function LockScreen({
     if (!touch || !fieldFocused || !vv) return undefined
     const fit = () => {
       const el = formRef.current
-      if (!el) return
-      // Where the field sits without any lift (the rendered offset may be mid-transition).
+      const root = rootRef.current
+      if (!el || !root) return
+      if (!keyboardInset()) {
+        setFieldLift(0)
+        return
+      }
+      // Where the field and its hint sit without any lift (the rendered offset may be mid-transition).
       const shown = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
-      const bottom = el.getBoundingClientRect().bottom - shown
-      setFieldLift(keyboardInset() ? Math.max(0, Math.round(bottom + 16 - vv.height)) : 0)
+      const rect = el.getBoundingClientRect()
+      const top = rect.top - shown
+      const bottom = rect.bottom - shown
+      // The visible area ends where the keyboard (with its accessory bar) begins: the visual viewport.
+      const visibleBottom = vv.offsetTop + vv.height - LIFT_GAP
+      if (bottom <= visibleBottom) {
+        setFieldLift(0)
+        return
+      }
+      // Otherwise the field and hint move into the free space between the clock (and its caption) and
+      // the avatar, which stay put: centred there, never past the visible area.
+      const clockGroup = root.querySelector('[data-lock="date"]')?.parentElement
+      const above = Math.max(
+        0,
+        ...[...(clockGroup ? [clockGroup, ...clockGroup.children] : [])].map((n) => n.getBoundingClientRect().bottom),
+      )
+      const avatarTop = root.querySelector('[data-lock="avatar"]')?.getBoundingClientRect().top ?? visibleBottom
+      const slotTop = above + LIFT_GAP
+      const slotBottom = Math.min(avatarTop - LIFT_GAP, visibleBottom)
+      const h = bottom - top
+      // When the space is too small for both (short screens), the field keeps clear of the keyboard first.
+      const targetTop = slotBottom - slotTop >= h ? slotTop + (slotBottom - slotTop - h) / 2 : visibleBottom - h
+      setFieldLift(Math.max(0, Math.round(top - targetTop)))
     }
     const raf = requestAnimationFrame(fit)
     vv.addEventListener('resize', fit)
