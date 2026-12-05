@@ -34,9 +34,11 @@ function planPages(items, pageGroups, box, cellH) {
 
   const logoSpanC = box.w >= 640 && cols >= 3 ? 2 : 1
   const areaW = logoSpanC * colW + (logoSpanC - 1) * colGap
-  const maxLogoH = rows * cellH + (rows - 1) * rowGap
+  // The status toggle owns the first row of the logo's page, so the logo keeps below it.
+  const logoRows = items.some((it) => it.wide) ? Math.max(1, rows - 1) : rows
+  const maxLogoH = logoRows * cellH + (logoRows - 1) * rowGap
   const logoW = Math.max(0, Math.min(LOGO_MAX_W, areaW, maxLogoH / LOGO_RATIO))
-  const logoSpanR = Math.min(rows, Math.max(1, Math.ceil((logoW * LOGO_RATIO + rowGap) / (cellH + rowGap))))
+  const logoSpanR = Math.min(logoRows, Math.max(1, Math.ceil((logoW * LOGO_RATIO + rowGap) / (cellH + rowGap))))
   const perPage = cols * rows
 
   const present = new Set(items.map((it) => it.id))
@@ -56,7 +58,9 @@ function planPages(items, pageGroups, box, cellH) {
         continue
       }
       const isLogo = items.find((it) => it.id === id)?.group === 'identity'
-      const need = isLogo ? logoSpanC * logoSpanR : 1
+      // A wide item (the status toggle) takes a whole row.
+      const isWide = items.find((it) => it.id === id)?.wide
+      const need = isLogo ? logoSpanC * logoSpanR : isWide ? cols : 1
       if (!page || page.free < need) {
         page = { ids: [], free: perPage }
         pages.push(page)
@@ -77,7 +81,8 @@ function planPages(items, pageGroups, box, cellH) {
  * - A window sheet covering the desk hides the dots.
  * - Items stay where the page puts them; a tap opens them (free dragging is a desktop thing).
  *
- * `items`: [{ id, group: 'identity' | 'projects' | 'shared' | 'stickers', node, fullPage? }].
+ * `items`: [{ id, group: 'identity' | 'status' | 'projects' | 'shared' | 'stickers', node, fullPage?, wide? }].
+ * A `wide` item spans the whole row (the status toggle).
  * A `fullPage` item fills a page by itself and lays itself out (the sticker page).
  */
 export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light', dotsHidden = false }) {
@@ -107,7 +112,7 @@ export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light'
       const h = el.clientHeight
       const dock = dockProbeRef.current?.offsetHeight ?? 0
       setBox((b) => (b.w === w && b.h === h && b.dock === dock ? b : { w, h, dock }))
-      const els = el.querySelectorAll('[data-desk-cell]:not([data-logo]) > *')
+      const els = el.querySelectorAll('[data-desk-cell]:not([data-logo]):not([data-wide]) > *')
       const tallest = Math.max(0, ...[...els].map((n) => n.offsetHeight))
       if (tallest) setCellH((c) => (Math.abs(tallest - c) > 2 ? tallest : c))
     }
@@ -115,7 +120,7 @@ export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light'
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     if (dockProbeRef.current) ro.observe(dockProbeRef.current)
-    el.querySelectorAll('[data-desk-cell]:not([data-logo]) > *').forEach((n) => ro.observe(n))
+    el.querySelectorAll('[data-desk-cell]:not([data-logo]):not([data-wide]) > *').forEach((n) => ro.observe(n))
     document.fonts?.ready.then(measure)
     return () => ro.disconnect()
   }, [items.length, pages.length])
@@ -249,7 +254,8 @@ export default function DesktopPager({ items, pageGroups = [], uiTheme = 'light'
                   key={id}
                   data-desk-cell={id}
                   data-logo={isLogo || undefined}
-                  className={isLogo ? 'mos-desk-logo-cell' : undefined}
+                  data-wide={it.wide || undefined}
+                  className={isLogo ? 'mos-desk-logo-cell' : it.wide ? 'mos-desk-status-cell' : undefined}
                   style={
                     isLogo && plan
                       ? {

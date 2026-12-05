@@ -13,11 +13,13 @@ const STORAGE_KEY = 'mayar-os:desk-layout'
 /** Room a desk item takes, so a restored position never pushes it off the desktop. */
 const ITEM_W = 132
 const ITEM_H = 140
-/** Items larger than a folder (the name logo, the stickers). */
+/** Items larger than a folder (the name logo, the stickers, the status toggle). */
 const ITEM_SIZE = {
   identity: { w: 270, h: 300 },
   'sticker-locked-in': { w: 240, h: 270 },
   'sticker-see-ya': { w: 330, h: 165 },
+  /** The status toggle, open (it is 41px tall closed). */
+  status: { w: 340, h: 170 },
 }
 const LEGACY_FLOW_PREFIX = 'flow:'
 

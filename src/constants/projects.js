@@ -77,6 +77,7 @@ export const DEFAULT_DESK_LAYOUT = {
   notion: { fx: 0.7685, fy: 0.1968 },
   figma: { fx: 0.8501, fy: 0.3615 },
   'sticker-see-ya': { fx: 0.7671, fy: 0.6834 },
+  status: { fx: 0.045, fy: 0.66 },
 }
 
 /** Default spot of one desk item, in px, for a `vw` × `vh` window. */

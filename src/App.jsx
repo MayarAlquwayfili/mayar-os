@@ -19,6 +19,7 @@ import ImagePreviewContent from './components/ImagePreviewContent'
 import QaffatekContent from './components/QaffatekContent'
 import SuhailContent from './components/SuhailContent'
 import DraggableDesktopItem from './components/DraggableDesktopItem'
+import StatusToggle from './components/StatusToggle'
 import DesktopPager from './components/DesktopPager'
 import { DesktopStickers, StickerPage } from './components/DesktopStickers'
 import { STICKERS, getDefaultStickerLayout } from './constants/stickers'
@@ -44,6 +45,7 @@ import {
   DESKTOP_FOLDERS,
   getOrganicAdminLayout,
   getOrganicDesktopFolderPositions,
+  defaultDeskXY,
 } from './constants/projects'
 import { readSharedFolders, saveSharedFolders } from './utils/sharedFolders'
 import { windowChrome, contentTokens } from './utils/windowContentTheme'
@@ -1604,7 +1606,7 @@ function deskArea() {
 
 /** Flow desktop pages (phones, tablets): each group opens a page, in this order. */
 const FLOW_PAGE_GROUPS = [
-  ['identity', 'cv'],
+  ['identity', 'cv', 'status'],
   ['brewcha', 'side-b'],
   ['notion', 'v60', 'figma'],
   ['stickers'],
@@ -1636,6 +1638,12 @@ function getInitialStickerLayout() {
   const saved = readDeskLayout(w, h)
   const defaults = getDefaultStickerLayout(vw, vh)
   return Object.fromEntries(STICKERS.map((s) => [s.id, saved[s.id] ?? defaults[s.id]]))
+}
+
+/** The status toggle — its default spot, then wherever the visitor last dragged it. */
+function getInitialStatusPos() {
+  const { vw, vh, w, h } = deskArea()
+  return readDeskLayout(w, h).status ?? defaultDeskXY('status', vw, vh)
 }
 
 /** Remember a dragged desk item (free placement only). */
@@ -1688,6 +1696,7 @@ export default function App() {
   const [folderPositions, setFolderPositions] = useState(() => getInitialFolderPositions())
   const [adminLayout, setAdminLayout] = useState(() => getInitialAdminLayout())
   const [stickerLayout, setStickerLayout] = useState(() => getInitialStickerLayout())
+  const [statusPos, setStatusPos] = useState(() => getInitialStatusPos())
 
   /** Manual checklist — fresh defaults every load (no persistence). */
 
@@ -1758,6 +1767,7 @@ export default function App() {
       setFolderPositions(getInitialFolderPositions())
       setAdminLayout(getInitialAdminLayout())
       setStickerLayout(getInitialStickerLayout())
+      setStatusPos(getInitialStatusPos())
     }
   }
 
@@ -1786,6 +1796,11 @@ export default function App() {
   const handleStickerPos = useCallback((id, pos) => {
     setStickerLayout((l) => ({ ...l, [id]: pos }))
     rememberDeskItem(id, pos)
+  }, [])
+
+  const handleStatusPos = useCallback((pos) => {
+    setStatusPos(pos)
+    rememberDeskItem('status', pos)
   }, [])
 
   const handleIdentityStickerPos = useCallback((pos) => {
@@ -1865,6 +1880,26 @@ export default function App() {
           <div className="mos-logo-wrap" role="img" aria-label="Mayar Alquwayfili">
             <IdentityNameSticker uiTheme={uiTheme} />
           </div>
+        </DraggableDesktopItem>
+      ),
+    },
+    {
+      // Professional status: one expandable toggle (a full row on the flow desktop's first page).
+      id: 'status',
+      group: 'status',
+      wide: true,
+      node: (
+        <DraggableDesktopItem
+          key="status"
+          initialX={statusPos.x}
+          initialY={statusPos.y}
+          onPositionChange={handleStatusPos}
+          flow={deskFlow}
+          onInteract={() => setSelectedDesktopItemId(null)}
+          className={`z-[2] ${deskFlow ? 'w-full' : 'cursor-grab active:cursor-grabbing'}`}
+          draggingClassName="cursor-grabbing"
+        >
+          <StatusToggle />
         </DraggableDesktopItem>
       ),
     },
@@ -1996,8 +2031,8 @@ export default function App() {
         ) : (
           <>
             <DesktopStickers positions={stickerLayout} onPositionChange={handleStickerPos} />
-            {/* Same stacking order as before: logo, shared folders, project folders. */}
-            {['identity', 'shared', 'projects'].flatMap((g) =>
+            {/* Same stacking order as before: logo, shared folders, project folders; the status toggle on top. */}
+            {['identity', 'shared', 'projects', 'status'].flatMap((g) =>
               deskItems.filter((it) => it.group === g).map((it) => it.node),
             )}
           </>

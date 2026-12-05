@@ -837,3 +837,109 @@ body,
     height: var(--app-h, 100%);
   }
 }
+
+/* ── Status toggle (StatusToggle.jsx) ─────────────────────────────────────
+   One expandable toggle, after the Angel Bite widget: a 41px glass header with a centred bold title and
+   a chevron on the right; open, the same glass grows its details underneath (20px corners in both
+   states, so the closed bar reads as a pill). The live dot is the accent hot pink in Light and Dark,
+   with a slow halo so the status reads at a glance. Text follows the theme's glass text colours. */
+:root .mos-status {
+  position: relative;
+  width: 340px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  color: var(--mos-text);
+}
+.mos-status__head {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 41px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 40px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 19.6px;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 20px;
+  outline: none;
+}
+.mos-status__head:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-mos-accent);
+}
+.mos-status__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mos-status__dot {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-mos-accent);
+}
+.mos-status__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: mos-status-pulse 2.4s ease-out infinite;
+}
+@keyframes mos-status-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos-status__dot::after { animation: none; opacity: 0; }
+}
+/* Angel Bite: points down while open, up while closed. */
+.mos-status__chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  margin-top: -3.5px;
+  color: var(--mos-text-2);
+  transform: rotate(180deg);
+  transition: transform 0.25s ease;
+}
+.mos-status[data-open] .mos-status__chevron { transform: rotate(0deg); }
+.mos-status__body { overflow: hidden; }
+.mos-status__content {
+  border-top: 1px solid var(--mos-divider);
+  padding: 12px 20px 16px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.mos-status__lead { color: var(--mos-text); }
+.mos-status__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin-top: 10px;
+}
+.mos-status__facts dt { color: var(--mos-text-2); }
+.mos-status__facts dd { color: var(--mos-text); font-weight: 500; }
+
+/* Flow desktop (phones, tablets): the first row of page 1, above the CV (the Angel Bite way, a widget
+   across the top of the first page). Its row is a full cell tall, so it mostly opens into its own row;
+   any rest floats over the row below. */
+.mos-desk-status-cell {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: start;
+  /* Fill the row and centre the toggle in it, so on narrow phones it shrinks to the row, never past it. */
+  justify-self: stretch;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
