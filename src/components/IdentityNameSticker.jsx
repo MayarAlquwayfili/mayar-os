@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import LogoLight from '../assets/logo/logo-name-light.png'
-import LogoDark from '../assets/logo/logo-name-dark.png'
+import LogoLight from '../assets/logo/logo-name-light.webp'
+import LogoDark from '../assets/logo/logo-name-dark.webp'
 import AdminFolderCursorTip from './AdminFolderCursorTip'
 
 /** Source artwork size (~/Downloads/Logo.png); the baked images keep its proportions. */

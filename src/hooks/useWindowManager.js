@@ -43,7 +43,7 @@ export function useWindowManager() {
       if (existing) {
         return prev.map((w) =>
           w.id === spec.id
-            ? { ...w, ...spec, zIndex: newZ, minimized: false }
+            ? { ...w, ...spec, zIndex: newZ }
             : w
         )
       }
@@ -53,7 +53,6 @@ export function useWindowManager() {
         {
           ...spec,
           zIndex: newZ,
-          minimized: false,
           initialX: 60 + idx * 24,
           initialY: 48 + idx * 24,
         },
@@ -69,13 +68,6 @@ export function useWindowManager() {
     })
   }, [])
 
-  /** Collapse window to dock (still in stack). */
-  const minimizeWindow = useCallback((id) => {
-    setOpenWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, minimized: true } : w)),
-    )
-  }, [])
-
   /** Remove a window from the stack entirely. */
   const closeWindow = useCallback((id) => {
     setOpenWindows((prev) => prev.filter((w) => w.id !== id))
@@ -85,7 +77,6 @@ export function useWindowManager() {
     openWindows,
     openOrFocusWindow,
     bringToFront,
-    minimizeWindow,
     closeWindow,
   }
 }

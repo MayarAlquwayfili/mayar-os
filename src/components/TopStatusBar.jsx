@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Moon, Sun, WifiOff } from 'lucide-react'
 import PersonalLogo from './PersonalLogo'
@@ -38,7 +38,6 @@ export function ThemeToggle({ theme, onToggleTheme, sizeClass = 'h-6 w-6 rounded
       type="button"
       onClick={() => onToggleTheme?.()}
       aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-      data-lens="theme"
       className={`mos-menu-item relative flex ${sizeClass} shrink-0 items-center justify-center outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-mos-accent ${
         isLight ? 'hover:bg-mos-butter/40' : 'hover:bg-mos-butter/15'
       }`}
@@ -73,26 +72,6 @@ export function ThemeToggle({ theme, onToggleTheme, sizeClass = 'h-6 w-6 rounded
 }
 
 export default function TopStatusBar({ theme = 'light', onToggleTheme, onOpenAbout, onLock, isOffline = false, aboutOpen = false }) {
-  /* Glass lens: slides under the hovered / focused icon on the right. The left cluster (star, About)
-     uses the lighter .mos-menu-glow hover instead, so About never looks permanently selected.
-     Styled in index.css (.mos-lens). */
-  const headerRef = useRef(null)
-  const [lens, setLens] = useState({ x: 0, w: 0, on: false })
-  const lensTo = useCallback((el) => {
-    const header = headerRef.current
-    if (!header || !el) return setLens((l) => ({ ...l, on: false }))
-    const h = header.getBoundingClientRect()
-    const r = el.getBoundingClientRect()
-    setLens({ x: r.left - h.left, w: r.width, on: true })
-  }, [])
-  const restLens = useCallback(() => lensTo(null), [lensTo])
-  useEffect(() => {
-    restLens()
-  }, [restLens])
-  const onLensOver = (e) => {
-    const t = e.target.closest?.('[data-lens]')
-    if (t) lensTo(t)
-  }
   const [now, setNow] = useState(() => new Date())
   const isDark = theme === 'dark'
 
@@ -103,25 +82,16 @@ export default function TopStatusBar({ theme = 'light', onToggleTheme, onOpenAbo
 
   // Glass fill, blur, edge light and divider come from .mos-menubar in src/index.css.
   const barCls = isDark ? 'text-mos-paper' : 'text-mos-ink'
-  // Hover is the menu-bar lens (.mos-lens), not a fill.
-  const socialHover = 'flex shrink-0 items-center justify-center rounded-md p-1 transition-all duration-150 ease-out'
+  // Hover: the menu bar's one soft highlight (.mos-menubar .mos-menu-item::before, index.css).
+  const socialHover =
+    'flex shrink-0 items-center justify-center rounded-md p-1 outline-none transition-all duration-150 ease-out focus-visible:ring-2 focus-visible:ring-mos-accent'
   const iconInvert = isDark ? 'brightness-0 invert opacity-90' : ''
 
   return (
     <header
-      ref={headerRef}
       role="banner"
-      onPointerOver={onLensOver}
-      onFocus={onLensOver}
-      onPointerLeave={restLens}
-      onBlur={restLens}
       className={`mos-menubar fixed inset-x-0 top-0 z-[9999] box-border flex h-[28px] min-h-[28px] max-h-[28px] flex-nowrap items-center justify-between border-b px-2 font-sans sm:px-3 ${barCls}`}
     >
-      <span
-        className="mos-lens"
-        aria-hidden
-        style={{ transform: `translateX(${lens.x}px)`, width: lens.w, opacity: lens.on ? 1 : 0 }}
-      />
       {/* ── Left cluster (personal logo + About) ── */}
       <div
         className={`flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 text-[13px] font-medium leading-none ${
@@ -158,12 +128,11 @@ export default function TopStatusBar({ theme = 'light', onToggleTheme, onOpenAbo
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
-            data-lens={label}
             className={`mos-menu-item relative ${socialHover}`}
           >
             <img
               src={icon}
-              alt={label}
+              alt=""
               className={`block ${label === 'Behance' ? 'h-5 w-5' : 'h-4 w-4'} ${iconInvert}`}
               draggable={false}
               width={label === 'Behance' ? 20 : 16}

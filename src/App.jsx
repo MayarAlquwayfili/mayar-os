@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useId } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import FolderIcon from './assets/pixel/Folder.svg'
 import AppIconMoheetik from './assets/Moheetik/AppIconMoheetik.svg'
@@ -30,8 +30,8 @@ import OfflineOverlay from './components/OfflineOverlay'
 import LockScreen from './components/LockScreen'
 import AboutCard from './components/AboutCard'
 import NotionFolderIcon from './assets/Admin/Notion_Folder.svg'
-import V60FolderIcon from './assets/Admin/V60_Folder.svg'
-import FigmaFolderIcon from './assets/Admin/Figma_Folder.svg'
+import V60FolderIcon from './assets/Admin/V60_Folder.webp'
+import FigmaFolderIcon from './assets/Admin/Figma_Folder.webp'
 import { useWindowManager } from './hooks/useWindowManager'
 import { useWindowDrag, useBlockTextSelection } from './hooks/useWindowDrag'
 import { MENU_BAR_PX, DOCK_SAFE_PX } from './constants/layout'
@@ -48,7 +48,7 @@ import {
   defaultDeskXY,
 } from './constants/projects'
 import { readSharedFolders, saveSharedFolders } from './utils/sharedFolders'
-import { windowChrome, contentTokens } from './utils/windowContentTheme'
+import { windowChrome, contentTokens, accentTokens } from './utils/windowContentTheme'
 import { playDesktopDropSfx, preloadDesktopMountSfx } from './utils/desktopDropSfx'
 import { getNotificationSfx } from './utils/notificationSfx'
 import TerminalContent from './components/TerminalContent'
@@ -62,6 +62,8 @@ const FOLDER_REVEAL_STAGGER_MS = Math.round(FOLDER_REVEAL_STAGGER_S * 1000)
 const ACCEPT_LOADING_MS = 2000
 /** The shared folders invitation opens on its own after the visitor closes their first project window. */
 const PROJECT_WINDOW_TITLES = new Set(['Suhail', 'Moheetik', 'Qaffatek', 'RECLAB', 'Brewcha', 'Side B'])
+/** Dock icons that close their window when it is already open (the Terminal only opens / focuses). */
+const DOCK_TOGGLE_APPS = new Set(['Suhail', 'Moheetik', 'Qaffatek', 'RECLAB'])
 /** Pause after that window closes, so the invitation does not land on top of the close animation. */
 const SHARED_OFFER_DELAY_MS = 2500
 
@@ -85,18 +87,12 @@ const N_WINDOW_TOP_PRIORITY_PX = 6
 const N_CONTENT_RAIL_PX = 12
 /** Matches MacWindow title bar `h-11` (2.75rem) — used for resize hit geometry. */
 const MAC_WINDOW_TITLEBAR_PX = 44
+/** Smallest a window can be resized to. Every window, the wide case studies included, shares it: their
+ *  layouts follow the window's own width (container queries), so they adapt instead of needing a floor. */
 const MIN_W = 500
 const MIN_H = 400
-/** Qaffatek — wide stage for sticky mockup + narrative columns. */
-const MIN_W_QAFFATEK = 1400
-const MIN_H_QAFFATEK = 750
-/** RECLAB — same large floor as Qaffatek for rich media layout. */
-const MIN_W_RECLAB = 1400
-const MIN_H_RECLAB = 750
 
-function minWindowSizeForTitle(title) {
-  if (title === 'Qaffatek') return { w: MIN_W_QAFFATEK, h: MIN_H_QAFFATEK }
-  if (title === 'RECLAB') return { w: MIN_W_RECLAB, h: MIN_H_RECLAB }
+function minWindowSizeForTitle() {
   return { w: MIN_W, h: MIN_H }
 }
 
@@ -418,7 +414,7 @@ function RECLABContent({ uiTheme = 'light' }) {
             <p className="mt-0.5 text-[13px] font-medium text-gray-500">Lifestyle &amp; Productivity</p>
           </div>
         </header>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4 pb-8 border-b border-gray-100">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-6 [@container(min-width:768px)]:grid-cols-4 pb-8 border-b border-gray-100">
           <div>
             <p className={META_KEY_CLS}>Timeline</p>
             <p className={META_VAL_CLS}>01/2026 – Present</p>
@@ -452,7 +448,7 @@ function RECLABContent({ uiTheme = 'light' }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-6">
           01 — The Challenge
         </p>
-        <h2 className="text-[28px] sm:text-[34px] font-bold tracking-tight leading-[1.2] text-gray-900 mb-8">
+        <h2 className="text-[28px] [@container(min-width:640px)]:text-[34px] font-bold tracking-tight leading-[1.2] text-gray-900 mb-8">
           &ldquo;What are your hobbies?&rdquo;<br />
           <span className="text-gray-400 font-normal">
             For a Multipotentialite, this is a trick question.
@@ -500,23 +496,23 @@ function RECLABContent({ uiTheme = 'light' }) {
            Tablet: all three sections col 2 beside the phone                    ── */}
       <div className="w-full max-w-[min(90vw,1200px)] mx-auto px-[min(5vw,2rem)] pb-24 min-w-0">
         <div
-          className="grid min-w-0 grid-cols-1 items-start md:max-[1179px]:grid-cols-[1fr_1.5fr] md:max-[1179px]:gap-x-[min(0.75rem,2vw)]
-                     min-[1180px]:grid-cols-[1fr_min(45vw,400px)_1.2fr] min-[1180px]:gap-x-8 xl:gap-x-10"
+          className="grid min-w-0 grid-cols-1 items-start [@container_(min-width:768px)_and_(max-width:1179px)]:grid-cols-[1fr_1.5fr] [@container_(min-width:768px)_and_(max-width:1179px)]:gap-x-[min(0.75rem,2vw)]
+                     [@container(min-width:1180px)]:grid-cols-[1fr_min(45vw,400px)_1.2fr] [@container(min-width:1180px)]:gap-x-8 [@container(min-width:1280px)]:gap-x-10"
         >
 
           {/* ══ STICKY PHONE — tablet col 1 · desktop col 2 · rows 1–3 ═══ */}
           <div
-            className="min-w-0 max-w-full md:max-[1179px]:col-start-1 md:max-[1179px]:row-start-1 md:max-[1179px]:row-end-4
-                       min-[1180px]:col-start-2 min-[1180px]:row-start-1 min-[1180px]:row-end-4 md:sticky top-0
-                       flex items-center justify-center md:h-screen min-h-0 py-8 md:py-0"
+            className="min-w-0 max-w-full [@container_(min-width:768px)_and_(max-width:1179px)]:col-start-1 [@container_(min-width:768px)_and_(max-width:1179px)]:row-start-1 [@container_(min-width:768px)_and_(max-width:1179px)]:row-end-4
+                       [@container(min-width:1180px)]:col-start-2 [@container(min-width:1180px)]:row-start-1 [@container(min-width:1180px)]:row-end-4 [@container(min-width:768px)]:sticky top-0
+                       flex items-center justify-center [@container(min-width:768px)]:h-screen min-h-0 py-8 [@container(min-width:768px)]:py-0"
             style={{ zIndex: 10 }}
           >
-            <div className="relative mx-auto aspect-[400/866] w-full max-w-[min(90vw,400px)] shrink-0 md:max-[1179px]:max-w-full">
+            <div className="relative mx-auto aspect-[400/866] w-full max-w-[min(90vw,400px)] shrink-0 [@container_(min-width:768px)_and_(max-width:1179px)]:max-w-full">
               {/* MockupLab — static through S02 + S03, fades as S04 scrolls */}
               <img
                 src={MockupRECLABLab}
                 alt="RECLAB Lab screen"
-                className="absolute inset-0 h-full w-full object-contain max-md:!opacity-100"
+                className="absolute inset-0 h-full w-full object-contain [@container(max-width:767px)]:!opacity-100"
                 width={400}
                 height={866}
                 loading="lazy"
@@ -527,7 +523,7 @@ function RECLABContent({ uiTheme = 'light' }) {
               <img
                 src={MockupRECLABWinCollection}
                 alt="RECLAB Win Collection"
-                className="absolute inset-0 h-full w-full object-contain max-md:hidden"
+                className="absolute inset-0 h-full w-full object-contain [@container(max-width:767px)]:hidden"
                 width={400}
                 height={866}
                 loading="lazy"
@@ -584,9 +580,9 @@ function RECLABContent({ uiTheme = 'light' }) {
           {/* ══ S02 — tablet col 2 row 1 · desktop col 3 ═════════════════ */}
           <section
             ref={sec2Ref}
-            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-1 min-[1180px]:col-start-3 min-[1180px]:row-start-1 flex items-center py-10 md:py-16 md:min-h-[85vh]"
+            className="min-w-0 max-w-full overflow-x-hidden [@container_(min-width:768px)_and_(max-width:1179px)]:col-start-2 [@container_(min-width:768px)_and_(max-width:1179px)]:row-start-1 [@container(min-width:1180px)]:col-start-3 [@container(min-width:1180px)]:row-start-1 flex items-center py-10 [@container(min-width:768px)]:py-16 [@container(min-width:768px)]:min-h-[85vh]"
           >
-            <div className="min-w-0 w-full max-w-full break-words min-[1180px]:max-w-[min(100%,32rem)]">
+            <div className="min-w-0 w-full max-w-full break-words [@container(min-width:1180px)]:max-w-[min(100%,32rem)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
                 02 — The Solution
               </p>
@@ -619,7 +615,7 @@ function RECLABContent({ uiTheme = 'light' }) {
           {/* ══ S03 — tablet col 2 row 2 · desktop col 1 ═════════════════ */}
           <section
             ref={sec3Ref}
-            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-2 min-[1180px]:col-start-1 min-[1180px]:row-start-2 flex items-center py-10 md:py-16 md:min-h-[85vh]"
+            className="min-w-0 max-w-full overflow-x-hidden [@container_(min-width:768px)_and_(max-width:1179px)]:col-start-2 [@container_(min-width:768px)_and_(max-width:1179px)]:row-start-2 [@container(min-width:1180px)]:col-start-1 [@container(min-width:1180px)]:row-start-2 flex items-center py-10 [@container(min-width:768px)]:py-16 [@container(min-width:768px)]:min-h-[85vh]"
           >
             <div className="min-w-0 w-full max-w-full break-words">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -651,7 +647,7 @@ function RECLABContent({ uiTheme = 'light' }) {
           {/* ══ S04 — tablet col 2 row 3 · desktop col 3 ═════════════════ */}
           <section
             ref={sec4Ref}
-            className="min-w-0 max-w-full overflow-x-hidden md:max-[1179px]:col-start-2 md:max-[1179px]:row-start-3 min-[1180px]:col-start-3 min-[1180px]:row-start-3 flex items-center py-10 md:py-16 md:min-h-[85vh]"
+            className="min-w-0 max-w-full overflow-x-hidden [@container_(min-width:768px)_and_(max-width:1179px)]:col-start-2 [@container_(min-width:768px)_and_(max-width:1179px)]:row-start-3 [@container(min-width:1180px)]:col-start-3 [@container(min-width:1180px)]:row-start-3 flex items-center py-10 [@container(min-width:768px)]:py-16 [@container(min-width:768px)]:min-h-[85vh]"
           >
             <div className="min-w-0 w-full max-w-full break-words">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
@@ -672,7 +668,7 @@ function RECLABContent({ uiTheme = 'light' }) {
                 </p>
               </div>
               <img src={MockupRECLABWinCollection} alt="RECLAB Win Collection" width={400} height={866} loading="lazy" decoding="async"
-                className="mx-auto mt-10 block h-auto w-[min(260px,72%)] md:hidden" />
+                className="mx-auto mt-10 block h-auto w-[min(260px,72%)] [@container(min-width:768px)]:hidden" />
             </div>
           </section>
 
@@ -682,8 +678,23 @@ function RECLABContent({ uiTheme = 'light' }) {
   )
 }
 
+/** The CV's PDF (public/), offered once, at the top of the CV window. */
+const CV_PDF_HREF = `${import.meta.env.BASE_URL}Mayar_Alquwayfili_CV.pdf`
+const CV_PDF_NAME = 'Mayar_Alquwayfili_CV.pdf'
+
+function DownloadGlyph() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  )
+}
+
 function CVContent({ uiTheme = 'light' }) {
   const T = contentTokens(uiTheme)
+  const A = accentTokens(uiTheme)
   const bulletDot = T.contentAccentBulletBefore
   return (
     <div
@@ -712,6 +723,17 @@ function CVContent({ uiTheme = 'light' }) {
             &nbsp;&nbsp;·&nbsp;&nbsp;<wbr />
             <a href="https://www.behance.net/mayaralquway" target="_blank" rel="noopener noreferrer" className="text-gray-500 transition-colors hover:text-gray-800 hover:underline underline-offset-2">Behance</a>
           </p>
+          {/* The CV's one download: the Pixel Pop accent button (as Shared Space's Explore), up top */}
+          <a
+            href={CV_PDF_HREF}
+            download={CV_PDF_NAME}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`mt-4 inline-flex min-h-[36px] items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold outline-none transition-all hover:brightness-110 active:brightness-95 focus-visible:ring-2 focus-visible:ring-mos-accent focus-visible:ring-offset-1 ${A.btnSolid} ${A.textOnAccent}`}
+          >
+            <DownloadGlyph />
+            Download PDF
+          </a>
         </header>
 
         {/* ── Profile ── */}
@@ -821,23 +843,6 @@ function CVContent({ uiTheme = 'light' }) {
           </div>
         </Section>
 
-        {/* ── Download button ── */}
-        <div className="mt-10 flex justify-start border-t border-gray-100 pt-7">
-          <a
-            href={`${import.meta.env.BASE_URL}Mayar_Alquwayfili_CV.pdf`}
-            download="Mayar_Alquwayfili_CV.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-6 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-gray-700"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            Download PDF
-          </a>
-        </div>
 
       </div>
     </div>
@@ -912,6 +917,11 @@ function CVEntry({ title, titleHref, meta, date, bullets, bulletBeforeAccent }) 
   )
 }
 
+/** A window's name for screen readers: the CV preview reads as the file's name. */
+function windowAccessibleTitle(title) {
+  return title?.startsWith('Preview — ') ? title.slice('Preview — '.length) : title
+}
+
 /** Focus the Terminal prompt after its window is opened or brought to the front. */
 function focusTerminalInput() {
   // Touch screens: the visitor taps the prompt to bring up the keyboard (see TerminalContent).
@@ -929,7 +939,6 @@ const WINDOW_PRESETS = {
   'Side B': { w: 960, h: 640, centered: true },
   SIDE_B_ALBUM: { w: 720, h: 520, centered: true },
   IMAGE_PREVIEW: { w: 820, h: 680, centered: true },
-  NOTION_SLIDER: { w: 800, h: 620, centered: true },
 }
 
 function MacWindow({
@@ -939,7 +948,6 @@ function MacWindow({
   initialX,
   initialY,
   onClose,
-  onMinimize,
   onFocus,
   openOrFocusWindow,
   variant = 'default',
@@ -950,17 +958,16 @@ function MacWindow({
   sheet = false,
 }) {
   const chrome = windowChrome(uiTheme)
+  const titleId = useId()
 
   const preset =
     variant === 'side-b-album'
       ? WINDOW_PRESETS.SIDE_B_ALBUM ?? {}
       : variant === 'image-preview'
         ? WINDOW_PRESETS.IMAGE_PREVIEW ?? {}
-        : variant === 'notion-slider'
-          ? WINDOW_PRESETS.NOTION_SLIDER ?? {}
-          : WINDOW_PRESETS[title] ?? {}
+        : WINDOW_PRESETS[title] ?? {}
   const { w: baseMinW, h: baseMinH } = minWindowSizeForTitle(title)
-  // Never let a window's floor exceed the visible desktop (e.g. Qaffatek / RECLAB at 1368px).
+  // Never let a window's floor exceed the visible desktop.
   const minW = Math.min(baseMinW, window.innerWidth)
   const minH = Math.min(baseMinH, window.innerHeight - MENU_BAR_PX)
   const defaultW = preset.w ?? 700
@@ -991,6 +998,22 @@ function MacWindow({
   const resizeMovePendingRef = useRef(null)
 
   const windowRef = useRef(null)
+
+  // Focus goes into the window when it opens, and back to whatever opened it (a Dock icon, a desktop
+  // file) when it closes, as long as focus was still inside the window. Same model as the About card.
+  useEffect(() => {
+    const el = windowRef.current
+    const opener = document.activeElement
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })
+    return () => {
+      const active = document.activeElement
+      const focusWasInside = !active || active === document.body || el?.contains(active)
+      if (focusWasInside && opener instanceof HTMLElement && opener.isConnected && opener !== document.body) {
+        opener.focus({ preventScroll: true })
+      }
+    }
+  }, [])
+
   const { isDragging, beginDrag } = useWindowDrag({
     windowRef,
     setPosition,
@@ -1219,13 +1242,13 @@ function MacWindow({
     <div
       ref={windowRef}
       data-glare
-      className={`fixed flex flex-col overflow-hidden font-sans ${chrome.shell} ${
+      className={`fixed flex flex-col overflow-hidden font-sans outline-none ${chrome.shell} ${
         isMaximized && !sheet ? 'rounded-none border-t-0' : 'rounded-xl'
       }`}
       style={windowStyle}
       role="dialog"
-      aria-labelledby="mac-window-title"
-      aria-modal="true"
+      aria-labelledby={titleId}
+      tabIndex={-1}
       onMouseMove={syncHoverZone}
       onMouseLeave={() => !isResizing && setHoverZone(null)}
       onMouseDown={onShellMouseDown}
@@ -1251,15 +1274,15 @@ function MacWindow({
             onMouseDown={(e) => e.stopPropagation()}
             onClick={onClose}
           />
+          {/* Minimize: part of the window's look only — it does nothing (no minimised state). */}
           <button
             type="button"
             aria-label="Minimize window"
-            className={`mos-light h-3 w-3 rounded-full bg-mos-amber transition-opacity ${
-              onMinimize ? 'cursor-pointer hover:opacity-80' : 'cursor-default opacity-90'
-            }`}
+            aria-hidden
+            tabIndex={-1}
+            disabled
+            className="mos-light h-3 w-3 cursor-default rounded-full bg-mos-amber"
             onMouseDown={(e) => e.stopPropagation()}
-            onClick={() => onMinimize?.()}
-            disabled={!onMinimize}
           />
           <button
             type="button"
@@ -1270,7 +1293,10 @@ function MacWindow({
           />
         </div>
 
-        {/* Title intentionally omitted — shown in sidebar */}
+        {/* No visible title (the design shows none); screen readers get the window's name. */}
+        <h2 id={titleId} className="sr-only">
+          {windowAccessibleTitle(title)}
+        </h2>
       </div>
 
       {/* Size container: wide case-study stages follow the window's own width, not the screen's */}
@@ -1315,7 +1341,7 @@ function MacWindow({
           <CVContent uiTheme={uiTheme} />
         ) : title === 'Terminal' ? (
           <TerminalContent uiTheme={uiTheme} onClose={onClose} />
-        ) : variant === 'notion-slider' ? null : (
+        ) : (
           <div
             className={`p-6 text-sm ${uiTheme === 'dark' ? 'text-mos-paper/75' : 'text-gray-600'}`}
           >
@@ -1406,7 +1432,7 @@ function MacWindow({
 }
 
 function DraggableFolder({
-  id,
+  id: _id,
   title,
   icon,
   subtitle,
@@ -1533,6 +1559,15 @@ function DraggableFolder({
     onDoubleClick()
   }
 
+  /** Keyboard: Enter or Space opens the file, like a double-click (or a tap in flow). */
+  const onKeyDown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    e.stopPropagation()
+    onSelect()
+    onDoubleClick()
+  }
+
   /* mos-desk-title / mos-desk-sub: re-coloured on the glass selection (index.css) */
   const titleColor =
     isSelected ? 'mos-desk-title text-mos-ink' : uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
@@ -1555,8 +1590,10 @@ function DraggableFolder({
       <AdminFolderCursorTip
         label={cursorTipLabel}
         uiTheme={uiTheme}
-        aria-label={`Folder ${id}: ${title}`}
-        wrapperClassName={`${DESKTOP_ITEM_FRAME_BASE} ${
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${title}`}
+        wrapperClassName={`mos-focus-ring ${DESKTOP_ITEM_FRAME_BASE} ${
           !isDragging ? DESKTOP_ITEM_FRAME_IDLE_TRANSITION : ''
         } ${flow ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} select-none ${desktopItemSelectionClass(
           isSelected,
@@ -1564,6 +1601,7 @@ function DraggableFolder({
         onMouseDown={onMouseDown}
         onClick={onClick}
         onDoubleClick={handleDoubleClick}
+        onKeyDown={onKeyDown}
       >
         <div className="box-border flex h-[72px] w-[72px] shrink-0 items-center justify-center p-1">
           <img
@@ -1580,9 +1618,9 @@ function DraggableFolder({
 
         <div className="desktop-folder-item-labels flex min-h-0 w-full flex-col items-center justify-center px-0.5 text-center">
           <span
-            className={`pointer-events-none line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${titleColor}`}
+            className={`pointer-events-none line-clamp-3 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${titleColor}`}
           >
-            {title}
+            {withFileNameBreaks(title)}
           </span>
           {subtitle ? (
             <span
@@ -1595,6 +1633,12 @@ function DraggableFolder({
       </AdminFolderCursorTip>
     </div>
   )
+}
+
+/** A long file name wraps only after an underscore (Mayar_ / Alquwayfili_ / CV.pdf), never mid-word. */
+function withFileNameBreaks(name) {
+  const parts = name.split('_')
+  return parts.map((part, i) => (i < parts.length - 1 ? [part, '_', <wbr key={i} />] : part))
 }
 
 /** The free-placement desktop area (under the menu bar), which saved positions are relative to. */
@@ -1691,14 +1735,11 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
   const [selectedDesktopItemId, setSelectedDesktopItemId] = useState(null)
-  const { openWindows, openOrFocusWindow, bringToFront, minimizeWindow, closeWindow } =
-    useWindowManager()
+  const { openWindows, openOrFocusWindow, bringToFront, closeWindow } = useWindowManager()
   const [folderPositions, setFolderPositions] = useState(() => getInitialFolderPositions())
   const [adminLayout, setAdminLayout] = useState(() => getInitialAdminLayout())
   const [stickerLayout, setStickerLayout] = useState(() => getInitialStickerLayout())
   const [statusPos, setStatusPos] = useState(() => getInitialStatusPos())
-
-  /** Manual checklist — fresh defaults every load (no persistence). */
 
   // ─── Shared folders invitation ─────────────────────────────────────────────
   /**
@@ -1727,6 +1768,12 @@ export default function App() {
     preloadDesktopMountSfx()
     getNotificationSfx()
   }, [])
+
+  // While the invitation is up, fetch the shared folders' icons so they appear with their labels.
+  useEffect(() => {
+    if (adminFlow !== 'offered') return
+    for (const src of [NotionFolderIcon, V60FolderIcon, FigmaFolderIcon]) new Image().src = src
+  }, [adminFlow])
 
   const offerSharedFolders = useCallback(() => {
     setAdminFlow((f) => (f === 'idle' ? 'offered' : f))
@@ -1823,14 +1870,43 @@ export default function App() {
     rememberDeskItem('figma', pos)
   }, [])
 
-  /** Dock cannot open Manual until the Accept onboarding flow has finished (programmatic open still uses openOrFocusWindow). */
+  /** Close one window: the red light, Escape, or a second click on its Dock icon. */
+  const closeAppWindow = useCallback(
+    (win) => {
+      if (win.id === 'Terminal') resetTerminalSession()
+      closeWindow(win.id)
+      handleWindowClosed(win.title)
+    },
+    [closeWindow, handleWindowClosed],
+  )
+
+  /** Dock: a project's icon opens its window, and closes it again if it is already open. */
   const handleDockOpen = useCallback(
     (id) => {
+      const open = openWindows.find((w) => w.id === id)
+      if (open && DOCK_TOGGLE_APPS.has(id)) {
+        closeAppWindow(open)
+        return
+      }
       openOrFocusWindow(id)
       if (id === 'Terminal') focusTerminalInput()
     },
-    [openOrFocusWindow],
+    [openWindows, openOrFocusWindow, closeAppWindow],
   )
+
+  /** Escape closes the topmost window, unless a layer above the windows (About, Shared Space,
+   *  a PDF preview, the lock screen) is open: those handle Escape themselves. */
+  useEffect(() => {
+    if (isLocked || isAboutOpen || adminFlow === 'offered' || adminFlow === 'loading') return undefined
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || openWindows.length === 0) return
+      if (document.querySelector('[aria-modal="true"]')) return
+      const top = openWindows.reduce((a, b) => (b.zIndex > a.zIndex ? b : a))
+      closeAppWindow(top)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isLocked, isAboutOpen, adminFlow, openWindows, closeAppWindow])
 
   /** ⌘K / Ctrl+K opens the Terminal, or focuses it if it is already open (never a duplicate). */
   useEffect(() => {
@@ -1959,7 +2035,6 @@ export default function App() {
                       className="h-16 w-16 shrink-0 object-contain"
                       width={64}
                       height={64}
-                      loading="lazy"
                       decoding="async"
                     />
                   </div>
@@ -2026,7 +2101,7 @@ export default function App() {
             items={deskItems}
             pageGroups={FLOW_PAGE_GROUPS}
             uiTheme={uiTheme}
-            dotsHidden={sheetWindows && openWindows.some((w) => !w.minimized)}
+            dotsHidden={sheetWindows && openWindows.length > 0}
           />
         ) : (
           <>
@@ -2037,9 +2112,7 @@ export default function App() {
             )}
           </>
         )}
-        {openWindows
-          .filter((w) => !w.minimized)
-          .map((win) => (
+        {openWindows.map((win) => (
             <MacWindow
               key={win.id}
               id={win.id}
@@ -2051,12 +2124,7 @@ export default function App() {
               sideBAlbumKey={win.sideBAlbumKey}
               imagePreview={win.imagePreview}
               uiTheme={uiTheme}
-              onClose={() => {
-                if (win.id === 'Terminal') resetTerminalSession()
-                closeWindow(win.id)
-                handleWindowClosed(win.title)
-              }}
-              onMinimize={() => minimizeWindow(win.id)}
+              onClose={() => closeAppWindow(win)}
               onFocus={() => bringToFront(win.id)}
               openOrFocusWindow={openOrFocusWindow}
               sheet={sheetWindows}

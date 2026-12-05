@@ -227,7 +227,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
     >
 
       {/* ── Identity header + overview grid ───────────────────────────────── */}
-      <div className="w-full max-w-[1200px] mx-auto px-6 sm:px-8 md:px-10 pt-8">
+      <div className="w-full max-w-[1200px] mx-auto px-6 [@container(min-width:640px)]:px-8 [@container(min-width:768px)]:px-10 pt-8">
         <header className="flex items-center gap-5 pb-8 border-b border-gray-100">
           <img
             src={AppIconQaffatek}
@@ -261,7 +261,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
         </header>
 
         <div className="space-y-6 pt-8 pb-8 border-b border-gray-100">
-          <div className="grid grid-cols-2 gap-x-10 gap-y-6 md:grid-cols-4 md:gap-x-12 items-start">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-6 [@container(min-width:768px)]:grid-cols-4 [@container(min-width:768px)]:gap-x-12 items-start">
             <div>
               <p className={META_KEY}>Timeline</p>
               <p className={META_VAL}>09/2025 – 03/2026</p>
@@ -292,7 +292,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
       </div>
 
       {/* ══ 01. The Challenge — centered block (NO PHONE) ═══════════════════ */}
-      <div className="w-full max-w-[800px] mx-auto px-6 sm:px-8 md:px-10 pt-8 pb-24">
+      <div className="w-full max-w-[800px] mx-auto px-6 [@container(min-width:640px)]:px-8 [@container(min-width:768px)]:px-10 pt-8 pb-24">
         <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400 mb-5">
           01. The Challenge
         </p>
@@ -311,7 +311,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
       {/* ── Main Stage (starts at 02) — 3-column sticky grid ─────────────────
            Window ≥1100px (always, on desktop): [1fr] [400px phone] [1fr]; narrower: one column
            Phone sticky: col 2, rows 1-7 (starts at 02) ── */}
-      <div className="w-full max-w-[1200px] mx-auto px-6 sm:px-8 [@container(min-width:1100px)]:px-10 pb-24">
+      <div className="w-full max-w-[1200px] mx-auto px-6 [@container(min-width:640px)]:px-8 [@container(min-width:1100px)]:px-10 pb-24">
         <div className="grid grid-cols-1 [@container(min-width:1100px)]:grid-cols-[1fr_400px_1fr] gap-x-10 items-start">
 
           {/* ══ STICKY PHONE — col 2, rows 1–7 (starts at 02) ═══════════════ */}
@@ -508,7 +508,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                 2.3.1 The Weld
               </p>
               <h2
-                className={`text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
+                className={`text-[56px] [@container(min-width:640px)]:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
                 style={characterTitle.style}
               >
                 The<br />Weld.
@@ -532,7 +532,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
                2.3.2 The Bint
               </p>
               <h2
-                className={`text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
+                className={`text-[56px] [@container(min-width:640px)]:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
                 style={characterTitle.style}
               >
                 The<br />Bint.
@@ -556,7 +556,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
               2.3.3 The Ajouz
               </p>
               <h2
-                className={`text-[56px] sm:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
+                className={`text-[56px] [@container(min-width:640px)]:text-[72px] font-black leading-[0.88] tracking-[-0.03em] mb-7 ${characterTitle.className}`}
                 style={characterTitle.style}
               >
                 The<br />Ajouz.
@@ -593,7 +593,7 @@ export default function QaffatekContent({ uiTheme = 'light' }) {
       {/* ══ 08. The Impact — centered block (NO PHONE) ═══════════════════════ */}
       <section
         ref={impactRef}
-        className="relative z-20 mx-auto w-full max-w-[800px] px-6 py-24 text-left sm:px-8 md:px-10"
+        className="relative z-20 mx-auto w-full max-w-[800px] px-6 py-24 text-left [@container(min-width:640px)]:px-8 [@container(min-width:768px)]:px-10"
       >
         <div className={BODY_CLS}>
           <p className="mb-6">Then came the email we had been waiting for: <strong className="font-semibold text-gray-900">Qaffatek was approved for distribution on the App Store.</strong> Our first app launch was no longer just a project milestone; it was a real product in people's hands.</p>
