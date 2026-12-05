@@ -738,8 +738,8 @@ body,
 /* Name logo (IdentityNameSticker.jsx): the supplied artwork, recoloured per theme (two baked images
    in src/assets/logo/, same shape and pixels, only the outline colour differs).
    Light: as drawn — butter-yellow letters with an ink outline, like Locked In! and See Ya Tomorrow!.
-   Dark: the ink outline would vanish into the night wallpaper, so it takes the night glow cyan
-   (#4CBBDC, --color-mos-glow-night); the yellow letters stay. The Dark image fades in over the Light one on theme change. */
+   Dark: the ink outline would vanish into the night wallpaper, so it takes the Dark accent hot pink
+   (#F446A1, --color-mos-accent-night); the yellow letters stay. The Dark image fades in over the Light one on theme change. */
 .mos-logo-art {
   position: absolute;
   inset: 0;
