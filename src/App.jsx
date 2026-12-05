@@ -1608,15 +1608,24 @@ function deskArea() {
   return { vw, vh, w: vw, h: vh - MENU_BAR_PX }
 }
 
-/** Shared items the visitor can drag (the name logo stays where it is). */
-const DRAGGABLE_ADMIN_ITEMS = ['notion', 'v60', 'figma']
+/** Flow desktop pages (phones, tablets): each group opens a page, in this order. */
+const FLOW_PAGE_GROUPS = [
+  ['identity', 'cv'],
+  ['brewcha', 'side-b'],
+  ['notion', 'v60', 'figma'],
+]
+/** Flow desktop items the visitor can move around their page (touch: hold, then drag). */
+const FLOW_MOVABLE_ITEMS = ['identity', 'cv']
+
+/** Saved-layout ids of the admin layout's draggable items (the name logo is `identity`). */
+const DRAGGABLE_ADMIN_ITEMS = { notion: 'notion', v60: 'v60', figma: 'figma', identity: 'identitySticker' }
 
 /** Admin chrome + identity sticker — organic % layout (`getOrganicAdminLayout`), then saved drags. */
 function getInitialAdminLayout() {
   const { vw, vh, w, h } = deskArea()
   const layout = getOrganicAdminLayout(vw, vh)
   const saved = readDeskLayout(w, h)
-  for (const id of DRAGGABLE_ADMIN_ITEMS) if (saved[id]) layout[id] = saved[id]
+  for (const [id, key] of Object.entries(DRAGGABLE_ADMIN_ITEMS)) if (saved[id]) layout[key] = saved[id]
   return layout
 }
 
@@ -1767,7 +1776,7 @@ export default function App() {
   }, [])
 
   /** One adaptive model for every screen: flow grid below the desktop breakpoint, sheets on small/touch screens. */
-  const { flow: deskFlow, sheets: sheetWindows, coarse: touchScreen } = useViewport()
+  const { flow: deskFlow, sheets: sheetWindows } = useViewport()
   useVisualViewport()
   // Free placement is computed for the viewport it starts in. Coming out of the flow grid (a window
   // widened, a tablet rotated), lay the desktop out afresh for the new size; nothing was dragged in flow.
@@ -1802,9 +1811,9 @@ export default function App() {
     rememberDeskItem(id, pos)
   }, [])
 
-  /** The name logo can be dragged with a mouse or trackpad, as before; on touch screens it stays put. */
   const handleIdentityStickerPos = useCallback((pos) => {
     setAdminLayout((a) => ({ ...a, identitySticker: pos }))
+    rememberDeskItem('identity', pos)
   }, [])
 
   const handleAdminNotionPos = useCallback((pos) => {
@@ -1874,16 +1883,13 @@ export default function App() {
           key="identity"
           initialX={adminLayout.identitySticker.x}
           initialY={adminLayout.identitySticker.y}
-          draggable={!touchScreen}
           onPositionChange={handleIdentityStickerPos}
           flow={deskFlow}
           onCleanClick={
             adminFlow === 'idle' ? () => setAdminFlow('triggering_notifications') : undefined
           }
           onInteract={() => setSelectedDesktopItemId(null)}
-          className={`z-[1] cursor-pointer ${
-            deskFlow ? 'mos-flow-logo' : touchScreen ? '' : 'active:cursor-grabbing'
-          }`}
+          className={`z-[1] cursor-pointer ${deskFlow ? 'mos-flow-logo' : 'active:cursor-grabbing'}`}
           draggingClassName="cursor-grabbing"
         >
           <div
@@ -2020,6 +2026,8 @@ export default function App() {
         {deskFlow ? (
           <DesktopPager
             items={deskItems}
+            pageGroups={FLOW_PAGE_GROUPS}
+            movable={FLOW_MOVABLE_ITEMS}
             uiTheme={uiTheme}
             dotsHidden={sheetWindows && openWindows.some((w) => !w.minimized)}
           />

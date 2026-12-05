@@ -194,6 +194,19 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
     if (el) el.scrollTop = el.scrollHeight
   }, [lines, mode])
 
+  // When the window gets shorter (an on-screen keyboard opening), keep the prompt line in view.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    let lastH = el.clientHeight
+    const ro = new ResizeObserver(() => {
+      if (el.clientHeight < lastH) el.scrollTop = el.scrollHeight
+      lastH = el.clientHeight
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   useEffect(() => {
     if (isTouchScreen()) return
     if (mode === 'idle' || mode === 'hire') inputRef.current?.focus({ preventScroll: true })

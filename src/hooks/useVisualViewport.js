@@ -4,32 +4,35 @@ import { useEffect } from 'react'
 const KEYBOARD_MIN_PX = 120
 
 /**
- * Follows the visual viewport (what is actually visible above an on-screen keyboard) and publishes it
- * as CSS variables on <html>, so fixed surfaces can sit in the visible area instead of behind the keys:
+ * On-screen keyboard handling for touch screens: the keyboard lies over the bottom of the screen and
+ * the page stays where it is.
  *
- *   --vv-h       visible height
- *   --vv-top     how far iOS has panned the page to keep the focused field in view
- *   --kb-bottom  space below the visible area (the keyboard), measured from the layout viewport's bottom
+ * iOS Safari does not resize the page for its keyboard; it scrolls the whole page up to bring the
+ * focused field into view, which shifts every element, fixed ones included. Mayar OS never scrolls as
+ * a page (html and body are overflow: hidden), so while a keyboard is open any such shift is undone
+ * at once (unless the visitor has pinch-zoomed). Fields near the bottom lift themselves instead.
  *
- * and toggles `html.mos-kb` while a keyboard is open on a touch screen. Desktop browsers never get
- * the class, so nothing changes there.
+ * Publishes on <html>:
+ *   --vv-h       visible height above the keyboard
+ *   --kb-bottom  how much of the screen the keyboard covers
+ *   .mos-kb      while a keyboard is open (touch screens only, so desktop browsers never change)
  */
 export function useVisualViewport() {
   useEffect(() => {
     const vv = window.visualViewport
     if (!vv) return undefined
     const root = document.documentElement
+    const coarse = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
     let raf = 0
     const apply = () => {
       raf = 0
-      const top = Math.max(0, vv.offsetTop)
-      const h = vv.height
-      const below = Math.max(0, window.innerHeight - top - h)
-      root.style.setProperty('--vv-h', `${Math.round(h)}px`)
-      root.style.setProperty('--vv-top', `${Math.round(top)}px`)
-      root.style.setProperty('--kb-bottom', `${Math.round(below)}px`)
-      const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false
-      root.classList.toggle('mos-kb', coarse && window.innerHeight - h > KEYBOARD_MIN_PX)
+      const open = coarse() && window.innerHeight - vv.height > KEYBOARD_MIN_PX
+      const zoomed = vv.scale > 1.01
+      if (open && !zoomed && (window.scrollY !== 0 || vv.offsetTop > 0)) window.scrollTo(0, 0)
+      const top = zoomed ? Math.max(0, vv.offsetTop) : 0
+      root.style.setProperty('--vv-h', `${Math.round(vv.height)}px`)
+      root.style.setProperty('--kb-bottom', `${Math.round(Math.max(0, window.innerHeight - top - vv.height))}px`)
+      root.classList.toggle('mos-kb', open)
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(apply)
@@ -38,11 +41,13 @@ export function useVisualViewport() {
     vv.addEventListener('resize', schedule)
     vv.addEventListener('scroll', schedule)
     window.addEventListener('resize', schedule)
+    window.addEventListener('scroll', schedule, { passive: true })
     return () => {
       cancelAnimationFrame(raf)
       vv.removeEventListener('resize', schedule)
       vv.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule)
       root.classList.remove('mos-kb')
     }
   }, [])

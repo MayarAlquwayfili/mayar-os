@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'framer-mo
 import { ArrowRight } from 'lucide-react'
 import { hasFoundCoffee, isCoffee, markCoffeeFound } from '../utils/coffee'
 import { hasSeenWelcome, isReturningVisitor, markVisited, markWelcomeSeen } from '../utils/visitor'
+import LockAvatarImg from '../assets/logo/logo-star-color.png'
 import { ThemeToggle } from './TopStatusBar'
 import { useHintLadder } from '../hooks/useHintLadder'
 import { HINT_DELAYS_MS, coffeeHints, coffeeWrongAttempt } from '../utils/coffeeHints'
@@ -68,30 +69,22 @@ function isTouchScreen() {
 }
 
 /**
- * Fixed-size avatar slot. With no `src` it renders an intentional empty accent circle;
- * pass an image (e.g. the personal logo) and it fills the same circle — layout never shifts.
- * Fill is opaque (dark = mos-dusk, the raised charcoal) so the sticky note can hide behind it.
+ * Fixed-size avatar slot (same size and place either way, so layout never shifts).
+ * With an image (the About star logo) it shows just the star, no circle behind it.
+ * With no `src` it renders an intentional empty accent circle.
  */
 function LockAvatar({ src, isDark }) {
+  const size = 'h-[clamp(56px,11vh,88px)] w-[clamp(56px,11vh,88px)]'
+  if (src) {
+    return (
+      <div className={`relative z-10 ${size} shrink-0`} aria-hidden>
+        <img src={src} alt="" draggable={false} className="block h-full w-full object-contain" width={88} height={88} />
+      </div>
+    )
+  }
   const fill = isDark ? 'bg-mos-dusk' : 'bg-mos-paper'
   const ring = isDark ? 'border-mos-accent-night/55' : 'border-mos-accent/70'
-  return (
-    <div
-      className={`relative z-10 h-[clamp(56px,11vh,88px)] w-[clamp(56px,11vh,88px)] shrink-0 overflow-hidden rounded-full border-[1.5px] ${ring} ${fill}`}
-      aria-hidden
-    >
-      {src ? (
-        <img
-          src={src}
-          alt=""
-          draggable={false}
-          className="block h-full w-full object-cover"
-          width={88}
-          height={88}
-        />
-      ) : null}
-    </div>
-  )
+  return <div className={`relative z-10 ${size} shrink-0 rounded-full border-[1.5px] ${ring} ${fill}`} aria-hidden />
 }
 
 /**
@@ -108,7 +101,7 @@ export default function LockScreen({
   uiTheme = 'light',
   onUnlock,
   onToggleTheme,
-  avatarSrc = null,
+  avatarSrc = LockAvatarImg,
   animateIn = false,
 }) {
   const isDark = uiTheme === 'dark'
@@ -124,6 +117,9 @@ export default function LockScreen({
   const [password, setPassword] = useState('')
   const [touch] = useState(isTouchScreen)
   const [fieldFocused, setFieldFocused] = useState(false)
+  /** On-screen keyboard: how far the password field lifts to stay above the keys (nothing else moves). */
+  const [fieldLift, setFieldLift] = useState(0)
+  const formRef = useRef(null)
   const [feedback, setFeedback] = useState(null)
   const [accepted, setAccepted] = useState(false)
   /** The last wrong-attempt clue, so the same one is never shown twice in a row. */
@@ -131,6 +127,27 @@ export default function LockScreen({
   const rootRef = useRef(null)
   const inputRef = useRef(null)
   const [shakeScope, animateShake] = useAnimate()
+
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!touch || !fieldFocused || !vv) return undefined
+    const fit = () => {
+      const el = formRef.current
+      if (!el) return
+      // Where the field sits without any lift (the rendered offset may be mid-transition).
+      const shown = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
+      const bottom = el.getBoundingClientRect().bottom - shown
+      const keyboardOpen = window.innerHeight - vv.height > 120
+      setFieldLift(keyboardOpen ? Math.max(0, Math.round(bottom + 16 - vv.height)) : 0)
+    }
+    const raf = requestAnimationFrame(fit)
+    vv.addEventListener('resize', fit)
+    return () => {
+      cancelAnimationFrame(raf)
+      vv.removeEventListener('resize', fit)
+      setFieldLift(0)
+    }
+  }, [touch, fieldFocused])
 
   /** Progressive hints toward the clock, until COFFEE has been found. */
   const clockOnCoffee = CLOCK_MODES[clockMode] === 'coffee'
@@ -373,7 +390,13 @@ export default function LockScreen({
             </div>
             <p data-lock="name" className="mt-4 text-[17px] font-semibold leading-none tracking-tight">{USER_NAME}</p>
 
-            <form onSubmit={handleSubmit} className="mt-5 flex flex-col items-center" noValidate>
+            <form
+              ref={formRef}
+              onSubmit={handleSubmit}
+              className="relative z-10 mt-5 flex flex-col items-center transition-transform duration-200 ease-out"
+              style={fieldLift ? { transform: `translateY(-${fieldLift}px)` } : undefined}
+              noValidate
+            >
               <div ref={shakeScope}>
                 <input
                   ref={inputRef}

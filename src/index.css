@@ -740,6 +740,16 @@ body,
 .mos-flow-logo .mos-logo {
   width: var(--mos-flow-logo-w, min(270px, 100%));
 }
+/* Items that can be moved around their page: no iOS press-and-hold callout; picked up, they ride on top. */
+.mos-pager [data-movable] {
+  -webkit-touch-callout: none;
+  transition: transform 140ms ease-out;
+}
+.mos-pager [data-movable].is-lifted {
+  position: relative;
+  z-index: 2;
+  transition: none;
+}
 .mos-pager-dots {
   bottom: calc(var(--mos-dock-reserve) - 4px);
   z-index: 1;
@@ -763,33 +773,9 @@ body,
 }
 
 /* ── On-screen keyboard open (html.mos-kb, set by useVisualViewport on touch screens) ──────────
-   Surfaces move into the visible area above the keys instead of being cropped behind them. */
+   The keyboard covers the bottom of the screen; nothing on the desktop or lock screen moves. Only an
+   open window sheet ends above the keys, so its text field (the Terminal prompt) stays in view.
+   The lock screen lifts just its password field above the keys (LockScreen.jsx). */
 .mos-kb {
-  --mos-sheet-top: calc(var(--vv-top, 0px) + 28px + var(--mos-sheet-gap));
   --mos-sheet-bottom: calc(var(--kb-bottom, 0px) + var(--mos-sheet-gap));
-  --mos-clock-max: clamp(36px, calc(var(--vv-h, 100vh) * 0.15), 88px);
-}
-/* Lock screen while typing: it fills the visible area; the clock stays as the hero, the name, field
-   and status line sit together under it, and the date, avatar and corner pixel art step aside. */
-.mos-kb .mos-lock {
-  top: var(--vv-top, 0px);
-  bottom: auto;
-  height: var(--vv-h, 100%);
-  justify-content: center;
-  gap: clamp(16px, 4vh, 32px);
-  padding-top: calc(max(12px, env(safe-area-inset-top)) + 40px);
-  padding-bottom: 12px;
-}
-.mos-kb .mos-lock [data-lock='date'],
-.mos-kb .mos-lock [data-lock='avatar'] {
-  display: none;
-}
-.mos-kb .mos-lock [data-lock='name'] {
-  margin-top: 0;
-}
-:root.mos-kb .mos-lock.mos-wallpaper {
-  background-size: 0 0, var(--mos-wall-confetti-w) auto, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-}
-:root.mos-kb[data-theme='dark'] .mos-lock.mos-wallpaper {
-  background-size: 0 0, var(--mos-wall-confetti-w) auto, 260px 260px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }

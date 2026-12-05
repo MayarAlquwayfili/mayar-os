@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { readFlowOffsets, saveFlowOffset } from '../utils/deskLayout'
 
 /** Desk item footprint (DESKTOP_ITEM_FRAME_BASE in App.jsx is 132px wide). */
 const CELL_W = 132
@@ -9,18 +10,22 @@ const DOTS_H = 28
 /** Full-name logo artwork ratio (IdentityNameSticker). */
 const LOGO_RATIO = 2441 / 2248
 const LOGO_MAX_W = 270
+/** Touch: hold this long to pick an item up (a quicker swipe turns the page instead). */
+const HOLD_MS = 280
+/** Movement that counts as a swipe (touch, before pick-up) or a drag (mouse). */
+const MOVE_PX = 8
 
 const clamp = (min, v, max) => Math.min(max, Math.max(min, v))
 
 /**
- * Plans the pages: as many desk items as fit the visible desktop (between the menu bar and the Dock)
- * go on a page; the rest continue on the next page to the right. The name logo opens page 1 in its
- * top-right corner, sized to the space. A group (the shared folders) starts a fresh page rather than
- * being split, when it would fit on one.
+ * Plans the pages. Each entry of `pageGroups` opens a new page (page 1: the name logo and the CV,
+ * page 2: Brewcha and Side B, then the shared folders once they appear). A group that does not fit
+ * the screen continues on the next page. The name logo takes the top-right corner of its page, sized
+ * to the space.
  *
  * The spacing here mirrors .mos-desk-flow in index.css (same clamp() values).
  */
-function planPages(items, box, cellH) {
+function planPages(items, pageGroups, box, cellH) {
   const vw = window.innerWidth
   const padX = clamp(10, vw * 0.03, 40)
   const padTop = clamp(12, vw * 0.03, 40)
@@ -37,43 +42,44 @@ function planPages(items, box, cellH) {
   const maxLogoH = rows * cellH + (rows - 1) * rowGap
   const logoW = Math.max(0, Math.min(LOGO_MAX_W, areaW, maxLogoH / LOGO_RATIO))
   const logoSpanR = Math.min(rows, Math.max(1, Math.ceil((logoW * LOGO_RATIO + rowGap) / (cellH + rowGap))))
-
-  const logo = items.find((it) => it.group === 'identity')
-  const rest = items.filter((it) => it.group !== 'identity')
   const perPage = cols * rows
-  const pages = [{ ids: logo ? [logo.id] : [], free: perPage - (logo ? logoSpanC * logoSpanR : 0) }]
-  let prevGroup = null
-  for (const it of rest) {
-    let page = pages[pages.length - 1]
-    if (it.group !== prevGroup) {
-      const groupSize = rest.filter((r) => r.group === it.group).length
-      if (prevGroup !== null && groupSize > page.free && groupSize <= perPage) {
+
+  const present = new Set(items.map((it) => it.id))
+  const grouped = new Set(pageGroups.flat())
+  const groups = [...pageGroups, items.map((it) => it.id).filter((id) => !grouped.has(id))]
+    .map((g) => g.filter((id) => present.has(id)))
+    .filter((g) => g.length)
+
+  const pages = []
+  for (const group of groups) {
+    let page = null
+    for (const id of group) {
+      const isLogo = items.find((it) => it.id === id)?.group === 'identity'
+      const need = isLogo ? logoSpanC * logoSpanR : 1
+      if (!page || page.free < need) {
         page = { ids: [], free: perPage }
         pages.push(page)
       }
-      prevGroup = it.group
+      page.ids.push(id)
+      page.free -= need
     }
-    if (page.free <= 0) {
-      page = { ids: [], free: perPage }
-      pages.push(page)
-    }
-    page.ids.push(it.id)
-    page.free -= 1
   }
   return { cols, logoW, logoSpanC, logoSpanR, pages: pages.map((p) => p.ids) }
 }
 
 /**
- * Flow desktop (below the desktop breakpoint): the same desk items, laid out page by page and swiped
- * horizontally, with page dots above the Dock — the Angel Bite way, still one Mayar OS desktop.
+ * Flow desktop (below the desktop breakpoint): the desk items on pages swiped horizontally, with page
+ * dots above the Dock — the Angel Bite way, still one Mayar OS desktop.
  *
  * - Swipe (or trackpad) moves between pages, snapping to each; a mouse wheel turns pages too.
  * - Dots show the current page; tap a dot to go there, or drag along the dots to scrub.
- * - One page (everything fits, e.g. a tablet) shows no dots; nor does a window sheet covering the desk.
+ * - A window sheet covering the desk hides the dots.
+ * - `movable` items can be moved around their page: touch and hold, then drag (a quick swipe still
+ *   turns the page); with a mouse, just drag. Where they were left is saved (utils/deskLayout).
  *
- * `items`: [{ id, group: 'identity' | 'projects' | 'shared', node }] in reading order.
+ * `items`: [{ id, group: 'identity' | 'projects' | 'shared', node }].
  */
-export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = false }) {
+export default function DesktopPager({ items, pageGroups = [], movable = [], uiTheme = 'light', dotsHidden = false }) {
   const scrollerRef = useRef(null)
   const dockProbeRef = useRef(null)
   const [box, setBox] = useState({ w: 0, h: 0, dock: 0 })
@@ -93,8 +99,8 @@ export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = fa
   }, [])
 
   const plan = useMemo(
-    () => (box.w ? planPages(items, box, cellH) : null),
-    [items, box, cellH],
+    () => (box.w ? planPages(items, pageGroups, box, cellH) : null),
+    [items, pageGroups, box, cellH],
   )
   const pages = plan?.pages ?? [items.map((it) => it.id)]
   const pageCount = pages.length
@@ -154,9 +160,160 @@ export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = fa
     return () => el.removeEventListener('wheel', onWheel)
   }, [pageCount, goTo])
 
-  // Dots: tap one, or drag along them to scrub through the pages.
+  // ── Moving items around their page ────────────────────────────────────────────────────────────
+  /** Saved nudges (fractions of the page) and what is applied now (px, kept inside the page). */
+  const [offsets, setOffsets] = useState(readFlowOffsets)
+  const [applied, setApplied] = useState({})
+  const [lifted, setLifted] = useState(null)
+  const appliedRef = useRef(applied)
+  useLayoutEffect(() => {
+    appliedRef.current = applied
+  }, [applied])
+  const boxRef = useRef(box)
+  useLayoutEffect(() => {
+    boxRef.current = box
+  }, [box])
+  const suppressClickRef = useRef(false)
+  const dragRef = useRef(null)
+
+  /** Clamp a nudge so the item stays on its page, clear of the dots and Dock. */
+  const fitOffset = useCallback((id, dx, dy) => {
+    const cell = scrollerRef.current?.querySelector(`[data-desk-cell="${id}"]`)
+    const content = cell?.firstElementChild
+    const section = cell?.parentElement
+    if (!content || !section) return { dx, dy }
+    // The nudge on screen right now (it may be mid-transition), so `base` is the item's own slot.
+    const m = new DOMMatrixReadOnly(getComputedStyle(cell).transform)
+    const cur = { dx: m.m41, dy: m.m42 }
+    const r = content.getBoundingClientRect()
+    const s = section.getBoundingClientRect()
+    const dock = dockProbeRef.current?.offsetHeight ?? 0
+    const left = s.left + 4 - (r.left - cur.dx)
+    const right = s.right - 4 - (r.right - cur.dx)
+    const top = s.top + 4 - (r.top - cur.dy)
+    const bottom = s.bottom - dock - DOTS_H - (r.bottom - cur.dy)
+    return {
+      dx: Math.round(clamp(left, dx, Math.max(left, right))),
+      dy: Math.round(clamp(top, dy, Math.max(top, bottom))),
+    }
+  }, [])
+
+  // Saved nudges → px for this page size (rotation and resizing scale them, then keep them on the page).
+  useLayoutEffect(() => {
+    if (!box.w || dragRef.current?.active) return
+    const next = {}
+    for (const id of movable) {
+      const o = offsets[id]
+      if (o) next[id] = fitOffset(id, o.fx * box.w, o.fy * box.h)
+    }
+    if (JSON.stringify(next) !== JSON.stringify(appliedRef.current)) setApplied(next)
+  }, [box, plan, offsets, movable, fitOffset])
+
+  const beginDrag = useCallback((id, x, y) => {
+    const cur = appliedRef.current[id] ?? { dx: 0, dy: 0 }
+    dragRef.current = { id, active: true, x0: x, y0: y, dx0: cur.dx, dy0: cur.dy }
+    setLifted(id)
+  }, [])
+  const moveDrag = useCallback(
+    (x, y) => {
+      const d = dragRef.current
+      if (!d?.active) return
+      const next = fitOffset(d.id, d.dx0 + x - d.x0, d.dy0 + y - d.y0)
+      appliedRef.current = { ...appliedRef.current, [d.id]: next }
+      setApplied(appliedRef.current)
+    },
+    [fitOffset],
+  )
+  const endDrag = useCallback(() => {
+    const d = dragRef.current
+    dragRef.current = null
+    if (!d?.active) return
+    suppressClickRef.current = true
+    setTimeout(() => {
+      suppressClickRef.current = false
+    }, 400)
+    setLifted(null)
+    const a = appliedRef.current[d.id]
+    const { w, h } = boxRef.current
+    if (!a || !w) return
+    saveFlowOffset(d.id, a.dx, a.dy, w, h)
+    setOffsets((o) => ({ ...o, [d.id]: { fx: a.dx / w, fy: a.dy / h } }))
+  }, [])
+
+  // Touch: hold to pick up, so a swipe that starts on an item still turns the page.
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return undefined
+    let timer = 0
+    const onStart = (e) => {
+      const cell = e.target.closest?.('[data-movable]')
+      if (!cell || e.touches.length !== 1) return
+      const t = e.touches[0]
+      dragRef.current = { id: cell.dataset.deskCell, active: false, sx: t.clientX, sy: t.clientY }
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const d = dragRef.current
+        if (d && !d.active) beginDrag(d.id, d.sx, d.sy)
+      }, HOLD_MS)
+    }
+    const onMove = (e) => {
+      const d = dragRef.current
+      if (!d) return
+      const t = e.touches[0]
+      if (d.active) {
+        e.preventDefault()
+        moveDrag(t.clientX, t.clientY)
+      } else if (Math.hypot(t.clientX - d.sx, t.clientY - d.sy) > MOVE_PX) {
+        clearTimeout(timer)
+        dragRef.current = null
+      }
+    }
+    const onEnd = () => {
+      clearTimeout(timer)
+      endDrag()
+    }
+    el.addEventListener('touchstart', onStart, { passive: true })
+    el.addEventListener('touchmove', onMove, { passive: false })
+    el.addEventListener('touchend', onEnd)
+    el.addEventListener('touchcancel', onEnd)
+    return () => {
+      clearTimeout(timer)
+      el.removeEventListener('touchstart', onStart)
+      el.removeEventListener('touchmove', onMove)
+      el.removeEventListener('touchend', onEnd)
+      el.removeEventListener('touchcancel', onEnd)
+    }
+  }, [beginDrag, moveDrag, endDrag])
+
+  // Mouse (a narrow desktop window): drag straight away, as on the desktop.
+  const onMouseDown = (e) => {
+    if (e.button !== 0) return
+    const cell = e.target.closest?.('[data-movable]')
+    if (!cell) return
+    const id = cell.dataset.deskCell
+    const sx = e.clientX
+    const sy = e.clientY
+    let started = false
+    const onMove = (ev) => {
+      if (!started) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) <= MOVE_PX) return
+        started = true
+        beginDrag(id, sx, sy)
+      }
+      moveDrag(ev.clientX, ev.clientY)
+    }
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      endDrag()
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
+  // ── Dots: tap one, or drag along them to scrub through the pages ─────────────────────────────
   const dotsRef = useRef(null)
-  const dragRef = useRef(false)
+  const dotDragRef = useRef(false)
   const dotAt = (clientX) => {
     const dots = [...(dotsRef.current?.querySelectorAll('[data-dot]') ?? [])]
     let best = 0
@@ -173,12 +330,12 @@ export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = fa
   }
   const onDotsDown = (e) => {
     if (e.button !== 0) return
-    dragRef.current = true
+    dotDragRef.current = true
     e.currentTarget.setPointerCapture?.(e.pointerId)
     goTo(dotAt(e.clientX))
   }
   const onDotsMove = (e) => {
-    if (!dragRef.current) return
+    if (!dotDragRef.current) return
     const i = dotAt(e.clientX)
     if (i !== pageRef.current) {
       pageRef.current = i
@@ -187,14 +344,25 @@ export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = fa
     }
   }
   const onDotsUp = () => {
-    dragRef.current = false
+    dotDragRef.current = false
   }
 
   const dotOn = uiTheme === 'dark' ? 'bg-mos-paper' : 'bg-mos-ink'
+  const movableSet = new Set(movable)
 
   return (
     <>
-      <div ref={scrollerRef} className="mos-pager absolute inset-0 flex" onScroll={onScroll}>
+      <div
+        ref={scrollerRef}
+        className="mos-pager absolute inset-0 flex"
+        onScroll={onScroll}
+        onMouseDown={onMouseDown}
+        onClickCapture={(e) => {
+          if (!suppressClickRef.current) return
+          e.stopPropagation()
+          e.preventDefault()
+        }}
+      >
         {pages.map((ids, p) => (
           <section
             key={p}
@@ -206,21 +374,27 @@ export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = fa
               const it = byId[id]
               if (!it) return null
               const isLogo = it.group === 'identity'
+              const off = applied[id]
+              const isLifted = lifted === id
               return (
                 <div
                   key={id}
-                  data-desk-cell
+                  data-desk-cell={id}
                   data-logo={isLogo || undefined}
-                  className={isLogo ? 'mos-desk-logo-cell' : undefined}
-                  style={
-                    isLogo && plan
+                  data-movable={movableSet.has(id) || undefined}
+                  className={`${isLogo ? 'mos-desk-logo-cell' : ''} ${isLifted ? 'is-lifted' : ''}`}
+                  style={{
+                    ...(isLogo && plan
                       ? {
                           gridColumn: `${-1 - plan.logoSpanC} / -1`,
                           gridRow: `1 / span ${plan.logoSpanR}`,
                           '--mos-flow-logo-w': `${Math.floor(plan.logoW)}px`,
                         }
-                      : undefined
-                  }
+                      : null),
+                    ...(off || isLifted
+                      ? { transform: `translate(${off?.dx ?? 0}px, ${off?.dy ?? 0}px)${isLifted ? ' scale(1.04)' : ''}` }
+                      : null),
+                  }}
                 >
                   {it.node}
                 </div>
@@ -252,7 +426,7 @@ export default function DesktopPager({ items, uiTheme = 'light', dotsHidden = fa
               data-dot
               aria-selected={i === page}
               aria-label={`Page ${i + 1} of ${pageCount}`}
-              className="flex h-6 w-6 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-mos-accent rounded-full"
+              className="flex h-6 w-6 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-mos-accent"
               onClick={() => goTo(i)}
             >
               <span
