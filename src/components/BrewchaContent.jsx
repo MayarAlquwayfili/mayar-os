@@ -1,15 +1,7 @@
-import BrewchaFav from "../assets/Brewcha/Brewcha's_fav.svg"
 import Pic01 from '../assets/Brewcha/Brewcha_pic01.jpg'
 import Pic02 from '../assets/Brewcha/Brewcha_pic02.jpg'
 import Pic03 from '../assets/Brewcha/Brewcha_pic03.jpg'
-import S01 from '../assets/Brewcha/Stickers/Brewcha_01.svg'
-import S02 from '../assets/Brewcha/Stickers/Brewcha_02.svg'
-import S03 from '../assets/Brewcha/Stickers/Brewcha_03.svg'
-import S05 from '../assets/Brewcha/Stickers/Brewcha_05.svg'
-import S11 from '../assets/Brewcha/Stickers/Brewcha_11.svg'
 import { contentTokens } from '../utils/windowContentTheme'
-
-const CALLOUT_STICKERS = [S01, S02, S03, S05, S11, BrewchaFav]
 
 const META = [
   { label: 'Timeline', value: '09/2025 – 11/2025' },
@@ -23,13 +15,6 @@ const META_VAL = 'text-[13px] font-medium text-gray-900'
 
 const BODY = 'text-[15px] leading-[1.8] tracking-[0.01em] text-gray-600 text-left'
 
-const CALLOUT_LAYOUT = [
-  { top: '-12px', left: '-26px', size: 72, rotate: -10, opacity: 0.95 },
-  { top: '18px', right: '-34px', size: 76, rotate: 14, opacity: 0.9 },
-  { top: '168px', left: '-38px', size: 68, rotate: 8, opacity: 0.88 },
-  { top: '236px', right: '-26px', size: 70, rotate: -12, opacity: 0.9 },
-  { bottom: '-18px', left: '18%', size: 74, rotate: 11, opacity: 0.92 },
-]
 
 export default function BrewchaContent({ uiTheme = 'light' }) {
   const T = contentTokens(uiTheme)
@@ -71,36 +56,6 @@ export default function BrewchaContent({ uiTheme = 'light' }) {
           {/* Narrative */}
           <div className="pt-10">
             <div className={`relative mx-auto max-w-[800px] space-y-6 ${BODY}`}>
-            {/* Decorative stickers — pointer-events-none so text/links stay clickable */}
-            <div className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden>
-              {CALLOUT_LAYOUT.map((p, i) => {
-                const src = CALLOUT_STICKERS[i]
-                const style = {
-                  width: p.size,
-                  height: p.size,
-                  transform: `rotate(${p.rotate}deg)`,
-                  opacity: p.opacity,
-                }
-                if (p.top != null) style.top = p.top
-                if (p.bottom != null) style.bottom = p.bottom
-                if (p.left != null) style.left = p.left
-                if (p.right != null) style.right = p.right
-                return (
-                  <img
-                    key={`${src}-${i}`}
-                    src={src}
-                    alt=""
-                    draggable={false}
-                    className="absolute -z-[1] select-none object-contain"
-                    width={p.size}
-                    height={p.size}
-                    loading="lazy"
-                    decoding="async"
-                    style={style}
-                  />
-                )
-              })}
-            </div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gray-400">01. The Challenge</p>
             <h2 className="text-[28px] font-bold leading-[1.2] tracking-tight text-gray-900">
               What if making the drink was just as exciting as drinking it?

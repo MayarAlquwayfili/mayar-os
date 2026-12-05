@@ -86,6 +86,14 @@ const commonPrefix = (list) =>
     return acc.slice(0, i)
   })
 
+/**
+ * Touch screens: never focus the prompt from code (a phone ignores it, and the field would then look
+ * focused without a keyboard); the visitor's tap focuses it instead.
+ */
+function isTouchScreen() {
+  return typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false)
+}
+
 export default function TerminalContent({ uiTheme = 'light', onClose }) {
   const T = contentTokens(uiTheme)
   const A = accentTokens(uiTheme)
@@ -187,10 +195,12 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
   }, [lines, mode])
 
   useEffect(() => {
+    if (isTouchScreen()) return
     if (mode === 'idle' || mode === 'hire') inputRef.current?.focus({ preventScroll: true })
   }, [mode])
 
   useEffect(() => {
+    if (isTouchScreen()) return
     inputRef.current?.focus({ preventScroll: true })
   }, [])
 
@@ -440,7 +450,12 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
 
   const focusInput = () => {
     if (window.getSelection()?.toString()) return
-    inputRef.current?.focus({ preventScroll: true })
+    const el = inputRef.current
+    if (!el) return
+    // iOS opens the keyboard only for a focus made inside the tap itself, and not for a field that
+    // already has focus, so a touch re-focuses it here, synchronously.
+    if (isTouchScreen() && document.activeElement === el) el.blur()
+    el.focus({ preventScroll: true })
   }
 
   return (
@@ -497,6 +512,8 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
             onBlur={() => setFocused(false)}
             onKeyDown={onKeyDown}
             readOnly={!showPrompt}
+            enterKeyHint="go"
+            inputMode="text"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

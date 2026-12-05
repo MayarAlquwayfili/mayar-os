@@ -375,7 +375,8 @@
   --mos-field-bg: rgb(255 255 255 / 0.2);
   --mos-field-border: rgb(255 255 255 / 0.4);
   --mos-field-placeholder: color-mix(in srgb, var(--mos-text) 50%, transparent);
-  --mos-field-focus: color-mix(in srgb, var(--color-mos-accent) 80%, transparent);
+  /* Focus: the field's own neutral rim, a little stronger (no accent colour) */
+  --mos-field-focus: color-mix(in srgb, var(--mos-text) 30%, transparent);
 }
 :root[data-theme='dark'] {
   --mos-sep: color-mix(in srgb, var(--mos-text) 20%, transparent);
@@ -385,7 +386,7 @@
   --mos-field-bg: color-mix(in srgb, var(--mos-text) 6%, transparent);
   --mos-field-border: color-mix(in srgb, var(--mos-text) 15%, transparent);
   --mos-field-placeholder: color-mix(in srgb, var(--mos-text) 40%, transparent);
-  --mos-field-focus: color-mix(in srgb, var(--color-mos-accent-night) 70%, transparent);
+  --mos-field-focus: color-mix(in srgb, var(--mos-text) 32%, transparent);
 }
 :root .mos-divider { background-color: var(--mos-sep); }
 :root .mos-hover:hover { background-color: var(--mos-hover-tint); }
@@ -689,9 +690,25 @@ body,
   inset: -10px;
 }
 
-/* Flow desktop (below 1368px): the same items, placed by a grid that fits any width and scrolls.
-   Columns are as many 132px desk items as fit; the name logo takes the top-right corner, the
-   folders fill in from the top left, and the shared folders follow them. */
+/* Flow desktop (below 1368px): the same items, laid out page by page (DesktopPager.jsx) and swiped
+   horizontally, snapping to each page. The pager's dots sit just above the Dock. */
+.mos-pager {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mos-pager::-webkit-scrollbar {
+  display: none;
+}
+.mos-pager > section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* One page: as many 132px desk items as fit (DesktopPager sets the column count); the name logo
+   takes the top-right corner, the folders fill in from the top left. Spacing matches planPages(). */
 .mos-desk-flow {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
@@ -703,23 +720,17 @@ body,
   padding:
     clamp(12px, 3vw, 40px)
     max(clamp(10px, 3vw, 40px), env(safe-area-inset-right, 0px))
-    calc(var(--mos-dock-reserve) + 16px)
+    calc(var(--mos-dock-reserve) + 28px)
     max(clamp(10px, 3vw, 40px), env(safe-area-inset-left, 0px));
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
 }
-.mos-desk-flow > .mos-flow-logo {
-  grid-column: -2 / -1;
-  grid-row: 1 / span 2;
+.mos-desk-logo-cell {
   justify-self: stretch;
   display: flex;
   justify-content: center;
   align-items: flex-start;
 }
-@media (min-width: 640px) {
-  .mos-desk-flow > .mos-flow-logo {
-    grid-column: -3 / -1;
-  }
-}
+.mos-desk-logo-cell > .mos-flow-logo,
 .mos-flow-logo > [role='button'],
 .mos-flow-logo > [role='button'] > div {
   display: flex;
@@ -727,8 +738,58 @@ body,
   width: 100%;
 }
 .mos-flow-logo .mos-logo {
-  width: min(270px, 100%);
+  width: var(--mos-flow-logo-w, min(270px, 100%));
 }
-.mos-desk-flow > .mos-flow-late {
-  order: 1;
+.mos-pager-dots {
+  bottom: calc(var(--mos-dock-reserve) - 4px);
+  z-index: 1;
+}
+
+/* Lock screen clock: its fluid size range. LockScreen caps it further so the face on screen
+   (the 7-character hex face included) always fits the width. */
+:root {
+  --mos-clock-max: clamp(52px, min(22vw, 14vh), 112px);
+  /* Window sheets: from under the menu bar to above the Dock (or the keyboard, below) */
+  --mos-sheet-top: calc(28px + var(--mos-sheet-gap));
+  --mos-sheet-bottom: calc(var(--mos-dock-reserve) + var(--mos-sheet-gap));
+}
+
+/* Touch screens: the text cursor, selection and handles take the brand selection yellow
+   (--color-mos-butter, as ::selection above); phones tint them from caret-color, not ::selection. */
+@media (pointer: coarse) {
+  .mos-field {
+    caret-color: var(--color-mos-butter);
+  }
+}
+
+/* ── On-screen keyboard open (html.mos-kb, set by useVisualViewport on touch screens) ──────────
+   Surfaces move into the visible area above the keys instead of being cropped behind them. */
+.mos-kb {
+  --mos-sheet-top: calc(var(--vv-top, 0px) + 28px + var(--mos-sheet-gap));
+  --mos-sheet-bottom: calc(var(--kb-bottom, 0px) + var(--mos-sheet-gap));
+  --mos-clock-max: clamp(36px, calc(var(--vv-h, 100vh) * 0.15), 88px);
+}
+/* Lock screen while typing: it fills the visible area; the clock stays as the hero, the name, field
+   and status line sit together under it, and the date, avatar and corner pixel art step aside. */
+.mos-kb .mos-lock {
+  top: var(--vv-top, 0px);
+  bottom: auto;
+  height: var(--vv-h, 100%);
+  justify-content: center;
+  gap: clamp(16px, 4vh, 32px);
+  padding-top: calc(max(12px, env(safe-area-inset-top)) + 40px);
+  padding-bottom: 12px;
+}
+.mos-kb .mos-lock [data-lock='date'],
+.mos-kb .mos-lock [data-lock='avatar'] {
+  display: none;
+}
+.mos-kb .mos-lock [data-lock='name'] {
+  margin-top: 0;
+}
+:root.mos-kb .mos-lock.mos-wallpaper {
+  background-size: 0 0, var(--mos-wall-confetti-w) auto, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+:root.mos-kb[data-theme='dark'] .mos-lock.mos-wallpaper {
+  background-size: 0 0, var(--mos-wall-confetti-w) auto, 260px 260px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }

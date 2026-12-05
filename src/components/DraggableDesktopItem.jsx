@@ -6,6 +6,7 @@ const MOVE_THRESHOLD_PX = 6
  * Absolutely positioned desktop item: drag to move; optional clean click if pointer up without meaningful move.
  * `flow` (below the desktop breakpoint): placed by the desktop grid, no dragging (a touch scrolls the
  * desktop), and a tap is the clean click.
+ * `draggable={false}`: stays where it is placed (absolute); a click is the clean click.
  */
 export default function DraggableDesktopItem({
   initialX,
@@ -18,6 +19,7 @@ export default function DraggableDesktopItem({
   style,
   draggingClassName = '',
   flow = false,
+  draggable = true,
 }) {
   const [position, setPosition] = useState({ x: initialX, y: initialY })
   const [propsAnchor, setPropsAnchor] = useState({ x: initialX, y: initialY })
@@ -96,12 +98,12 @@ export default function DraggableDesktopItem({
     window.addEventListener('pointercancel', onUp)
   }
 
-  if (flow) {
+  if (flow || !draggable) {
     return (
       <div
         ref={rootRef}
-        className={`relative select-none ${className}`}
-        style={style}
+        className={`${flow ? 'relative' : 'absolute'} select-none ${className}`}
+        style={flow ? style : { left: position.x, top: position.y, ...style }}
         onClick={(e) => {
           e.stopPropagation()
           onInteract?.()

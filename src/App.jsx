@@ -20,6 +20,7 @@ import HowToWorkContent from './components/HowToWorkContent'
 import QaffatekContent from './components/QaffatekContent'
 import SuhailContent from './components/SuhailContent'
 import DraggableDesktopItem from './components/DraggableDesktopItem'
+import DesktopPager from './components/DesktopPager'
 import AdminFolderCursorTip from './components/AdminFolderCursorTip'
 import AdminNotifications from './components/AdminNotifications'
 import IdentityNameSticker from './components/IdentityNameSticker'
@@ -33,6 +34,8 @@ import { useWindowManager } from './hooks/useWindowManager'
 import { useWindowDrag, useBlockTextSelection } from './hooks/useWindowDrag'
 import { MENU_BAR_PX, DOCK_SAFE_PX } from './constants/layout'
 import { useViewport } from './hooks/useViewport'
+import { useVisualViewport } from './hooks/useVisualViewport'
+import { readDeskLayout, saveDeskItem } from './utils/deskLayout'
 import {
   MOHEETIK_TOOLS,
   RECLAB_TOOLS,
@@ -906,6 +909,8 @@ function CVEntry({ title, titleHref, meta, date, bullets, bulletBeforeAccent }) 
 
 /** Focus the Terminal prompt after its window is opened or brought to the front. */
 function focusTerminalInput() {
+  // Touch screens: the visitor taps the prompt to bring up the keyboard (see TerminalContent).
+  if (window.matchMedia?.('(pointer: coarse)').matches) return
   requestAnimationFrame(() => document.getElementById('mos-terminal-input')?.focus({ preventScroll: true }))
 }
 
@@ -1183,10 +1188,11 @@ function MacWindow({
         // menu bar to above the Dock, whose height also follows the screen; "maximize" reaches the bottom.
         left: 'max(var(--mos-sheet-gap), env(safe-area-inset-left, 0px))',
         right: 'max(var(--mos-sheet-gap), env(safe-area-inset-right, 0px))',
-        top: `calc(${MENU_BAR_PX}px + var(--mos-sheet-gap))`,
+        // --mos-sheet-top / -bottom (index.css) follow an open on-screen keyboard too.
+        top: 'var(--mos-sheet-top)',
         bottom: isMaximized
-          ? 'max(var(--mos-sheet-gap), env(safe-area-inset-bottom, 0px))'
-          : 'calc(var(--mos-dock-reserve) + var(--mos-sheet-gap))',
+          ? 'max(var(--mos-sheet-gap), env(safe-area-inset-bottom, 0px), var(--kb-bottom, 0px))'
+          : 'var(--mos-sheet-bottom)',
         zIndex,
       }
     : isMaximized
@@ -1595,18 +1601,37 @@ function DraggableFolder({
   )
 }
 
-/** Admin chrome + identity sticker — organic % layout (`getOrganicAdminLayout`). */
-function getInitialAdminLayout() {
+/** The free-placement desktop area (under the menu bar), which saved positions are relative to. */
+function deskArea() {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
-  return getOrganicAdminLayout(vw, vh)
+  return { vw, vh, w: vw, h: vh - MENU_BAR_PX }
 }
 
-/** Desktop folder spawn — organic % layout (no persistence). */
+/** Shared items the visitor can drag (the name logo stays where it is). */
+const DRAGGABLE_ADMIN_ITEMS = ['notion', 'v60', 'figma']
+
+/** Admin chrome + identity sticker — organic % layout (`getOrganicAdminLayout`), then saved drags. */
+function getInitialAdminLayout() {
+  const { vw, vh, w, h } = deskArea()
+  const layout = getOrganicAdminLayout(vw, vh)
+  const saved = readDeskLayout(w, h)
+  for (const id of DRAGGABLE_ADMIN_ITEMS) if (saved[id]) layout[id] = saved[id]
+  return layout
+}
+
+/** Desktop folder spawn — organic % layout, then wherever the visitor last dragged each folder. */
 function getInitialFolderPositions() {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
-  return getOrganicDesktopFolderPositions(vw, vh)
+  const { vw, vh, w, h } = deskArea()
+  const saved = readDeskLayout(w, h)
+  const organic = getOrganicDesktopFolderPositions(vw, vh)
+  return Object.fromEntries(Object.entries(organic).map(([id, pos]) => [id, saved[id] ?? pos]))
+}
+
+/** Remember a dragged desk item (free placement only). */
+function rememberDeskItem(id, pos) {
+  const { w, h } = deskArea()
+  saveDeskItem(id, pos, w, h)
 }
 
 function formatNotifBody(body) {
@@ -1742,7 +1767,8 @@ export default function App() {
   }, [])
 
   /** One adaptive model for every screen: flow grid below the desktop breakpoint, sheets on small/touch screens. */
-  const { flow: deskFlow, sheets: sheetWindows } = useViewport()
+  const { flow: deskFlow, sheets: sheetWindows, coarse: touchScreen } = useViewport()
+  useVisualViewport()
   // Free placement is computed for the viewport it starts in. Coming out of the flow grid (a window
   // widened, a tablet rotated), lay the desktop out afresh for the new size; nothing was dragged in flow.
   const [placedFlow, setPlacedFlow] = useState(deskFlow)
@@ -1773,22 +1799,27 @@ export default function App() {
 
   const handleFolderPositionChange = useCallback((id, pos) => {
     setFolderPositions((p) => ({ ...p, [id]: pos }))
+    rememberDeskItem(id, pos)
+  }, [])
+
+  /** The name logo can be dragged with a mouse or trackpad, as before; on touch screens it stays put. */
+  const handleIdentityStickerPos = useCallback((pos) => {
+    setAdminLayout((a) => ({ ...a, identitySticker: pos }))
   }, [])
 
   const handleAdminNotionPos = useCallback((pos) => {
     setAdminLayout((a) => ({ ...a, notion: pos }))
+    rememberDeskItem('notion', pos)
   }, [])
 
   const handleAdminV60Pos = useCallback((pos) => {
     setAdminLayout((a) => ({ ...a, v60: pos }))
+    rememberDeskItem('v60', pos)
   }, [])
 
   const handleAdminFigmaPos = useCallback((pos) => {
     setAdminLayout((a) => ({ ...a, figma: pos }))
-  }, [])
-
-  const handleIdentityStickerPos = useCallback((pos) => {
-    setAdminLayout((a) => ({ ...a, identitySticker: pos }))
+    rememberDeskItem('figma', pos)
   }, [])
 
   /** Dock cannot open Manual until the Accept onboarding flow has finished (programmatic open still uses openOrFocusWindow). */
@@ -1832,6 +1863,122 @@ export default function App() {
     timeoutsRef.current.push(t)
   }, [adminFlow, clearAdminTimers, openOrFocusWindow])
 
+  /** The desk items, in reading order: the name logo, the project folders, then the shared folders
+   *  (after Accept). Desktop places each one freely; the flow layout pages them (DesktopPager). */
+  const deskItems = [
+    {
+      id: 'identity',
+      group: 'identity',
+      node: (
+        <DraggableDesktopItem
+          key="identity"
+          initialX={adminLayout.identitySticker.x}
+          initialY={adminLayout.identitySticker.y}
+          draggable={!touchScreen}
+          onPositionChange={handleIdentityStickerPos}
+          flow={deskFlow}
+          onCleanClick={
+            adminFlow === 'idle' ? () => setAdminFlow('triggering_notifications') : undefined
+          }
+          onInteract={() => setSelectedDesktopItemId(null)}
+          className={`z-[1] cursor-pointer ${
+            deskFlow ? 'mos-flow-logo' : touchScreen ? '' : 'active:cursor-grabbing'
+          }`}
+          draggingClassName="cursor-grabbing"
+        >
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Mayar Alquwayfili logo. Click to verify identity and open the workspace invitation."
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return
+              e.preventDefault()
+              if (adminFlow !== 'idle') return
+              setAdminFlow('triggering_notifications')
+            }}
+          >
+            <IdentityNameSticker uiTheme={uiTheme} />
+          </div>
+        </DraggableDesktopItem>
+      ),
+    },
+    ...DESKTOP_FOLDERS.map((folder, index) => ({
+      id: folder.id,
+      group: 'projects',
+      node: (
+        <DraggableFolder
+          key={folder.id}
+          id={folder.id}
+          title={folder.title}
+          icon={folder.icon}
+          subtitle={folder.subtitle}
+          cursorTipLabel={folder.cursorTipLabel}
+          initialX={folderPositions[folder.id]?.x ?? folder.x}
+          initialY={folderPositions[folder.id]?.y ?? folder.y}
+          flow={deskFlow}
+          isSelected={selectedDesktopItemId === folder.id}
+          onSelect={() => setSelectedDesktopItemId(folder.id)}
+          onDoubleClick={() => openOrFocusWindow(folder.windowTitle ?? folder.title)}
+          onPositionChange={(pos) => handleFolderPositionChange(folder.id, pos)}
+          uiTheme={uiTheme}
+          unlockNonce={desktopFoldersUnlockNonce}
+          unlockAnimationDelayMs={index * FOLDER_REVEAL_STAGGER_MS}
+        />
+      ),
+    })),
+    ...(adminFlow === 'accepted'
+      ? [
+          { id: 'notion', icon: NotionFolderIcon, label: 'Notion', tip: "it's all documented.", onPos: handleAdminNotionPos },
+          { id: 'v60', icon: V60FolderIcon, label: 'Coffee', tip: 'trust the process.', onPos: handleAdminV60Pos },
+          { id: 'figma', icon: FigmaFolderIcon, label: 'Figma', tip: 'pixel-perfect.', onPos: handleAdminFigmaPos },
+        ].map((a) => ({
+          id: a.id,
+          group: 'shared',
+          node: (
+            <DraggableDesktopItem
+              key={a.id}
+              initialX={adminLayout[a.id].x}
+              initialY={adminLayout[a.id].y}
+              onPositionChange={a.onPos}
+              flow={deskFlow}
+              className={`z-[1] ${deskFlow ? '' : 'cursor-grab active:cursor-grabbing'}`}
+              draggingClassName="cursor-grabbing"
+            >
+              <AdminFolderCursorTip label={a.tip} uiTheme={uiTheme}>
+                <div
+                  className={`${DESKTOP_ITEM_FRAME_BASE} ${DESKTOP_ITEM_FRAME_IDLE_TRANSITION} border-transparent bg-transparent`}
+                  role="presentation"
+                  onDoubleClick={(e) => e.stopPropagation()}
+                >
+                  <div className="box-border flex h-[72px] w-[72px] shrink-0 items-center justify-center p-1">
+                    <img
+                      src={a.icon}
+                      alt=""
+                      draggable={false}
+                      className="h-16 w-16 shrink-0 object-contain"
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
+                    <span
+                      className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
+                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
+                      }`}
+                    >
+                      {a.label}
+                    </span>
+                  </div>
+                </div>
+              </AdminFolderCursorTip>
+            </DraggableDesktopItem>
+          ),
+        }))
+      : []),
+  ]
+
   return (
     <div
       className={`fixed inset-0 min-h-0 w-full overflow-hidden font-sans antialiased ${
@@ -1866,178 +2013,22 @@ export default function App() {
       <main
         inert={isLocked}
         className={`absolute inset-x-0 bottom-0 top-7 z-0 min-h-0 min-w-0 ${
-          deskFlow ? 'mos-desk-flow overflow-x-hidden overflow-y-auto overscroll-y-contain' : 'overflow-hidden'
+          'overflow-hidden'
         }`}
         onClick={() => setSelectedDesktopItemId(null)}
       >
-        <DraggableDesktopItem
-          initialX={adminLayout.identitySticker.x}
-          initialY={adminLayout.identitySticker.y}
-          onPositionChange={handleIdentityStickerPos}
-          flow={deskFlow}
-          onCleanClick={
-            adminFlow === 'idle' ? () => setAdminFlow('triggering_notifications') : undefined
-          }
-          onInteract={() => setSelectedDesktopItemId(null)}
-          className={`z-[1] cursor-pointer ${deskFlow ? 'mos-flow-logo' : 'active:cursor-grabbing'}`}
-          draggingClassName="cursor-grabbing"
-        >
-          <div
-            role="button"
-            tabIndex={0}
-            aria-label="Mayar Alquwayfili logo. Click to verify identity and open the workspace invitation."
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' && e.key !== ' ') return
-              e.preventDefault()
-              if (adminFlow !== 'idle') return
-              setAdminFlow('triggering_notifications')
-            }}
-          >
-            <IdentityNameSticker uiTheme={uiTheme} />
-          </div>
-        </DraggableDesktopItem>
-
-        {adminFlow === 'accepted' && (
-          <>
-            <DraggableDesktopItem
-              initialX={adminLayout.notion.x}
-              initialY={adminLayout.notion.y}
-              onPositionChange={handleAdminNotionPos}
-              flow={deskFlow}
-              className={`z-[1] ${deskFlow ? 'mos-flow-late' : 'cursor-grab active:cursor-grabbing'}`}
-              draggingClassName="cursor-grabbing"
-            >
-              <AdminFolderCursorTip label="it's all documented." uiTheme={uiTheme}>
-                <div
-                  className={`${DESKTOP_ITEM_FRAME_BASE} ${DESKTOP_ITEM_FRAME_IDLE_TRANSITION} border-transparent bg-transparent`}
-                  role="presentation"
-                  onDoubleClick={(e) => e.stopPropagation()}
-                >
-                  <div className="box-border flex h-[72px] w-[72px] shrink-0 items-center justify-center p-1">
-                    <img
-                      src={NotionFolderIcon}
-                      alt=""
-                      draggable={false}
-                      className="h-16 w-16 shrink-0 object-contain"
-                      width={64}
-                      height={64}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
-                    <span
-                      className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
-                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
-                      }`}
-                    >
-                      Notion
-                    </span>
-                  </div>
-                </div>
-              </AdminFolderCursorTip>
-            </DraggableDesktopItem>
-
-            <DraggableDesktopItem
-              initialX={adminLayout.v60.x}
-              initialY={adminLayout.v60.y}
-              onPositionChange={handleAdminV60Pos}
-              flow={deskFlow}
-              className={`z-[1] ${deskFlow ? 'mos-flow-late' : 'cursor-grab active:cursor-grabbing'}`}
-              draggingClassName="cursor-grabbing"
-            >
-              <AdminFolderCursorTip label="trust the process." uiTheme={uiTheme}>
-                <div
-                  className={`${DESKTOP_ITEM_FRAME_BASE} ${DESKTOP_ITEM_FRAME_IDLE_TRANSITION} border-transparent bg-transparent`}
-                  role="presentation"
-                  onDoubleClick={(e) => e.stopPropagation()}
-                >
-                  <div className="box-border flex h-[72px] w-[72px] shrink-0 items-center justify-center p-1">
-                    <img
-                      src={V60FolderIcon}
-                      alt=""
-                      draggable={false}
-                      className="h-16 w-16 shrink-0 object-contain"
-                      width={64}
-                      height={64}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
-                    <span
-                      className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
-                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
-                      }`}
-                    >
-                      Coffee
-                    </span>
-                  </div>
-                </div>
-              </AdminFolderCursorTip>
-            </DraggableDesktopItem>
-
-            <DraggableDesktopItem
-              initialX={adminLayout.figma.x}
-              initialY={adminLayout.figma.y}
-              onPositionChange={handleAdminFigmaPos}
-              flow={deskFlow}
-              className={`z-[1] ${deskFlow ? 'mos-flow-late' : 'cursor-grab active:cursor-grabbing'}`}
-              draggingClassName="cursor-grabbing"
-            >
-              <AdminFolderCursorTip label="pixel-perfect." uiTheme={uiTheme}>
-                <div
-                  className={`${DESKTOP_ITEM_FRAME_BASE} ${DESKTOP_ITEM_FRAME_IDLE_TRANSITION} border-transparent bg-transparent`}
-                  role="presentation"
-                  onDoubleClick={(e) => e.stopPropagation()}
-                >
-                  <div className="box-border flex h-[72px] w-[72px] shrink-0 items-center justify-center p-1">
-                    <img
-                      src={FigmaFolderIcon}
-                      alt=""
-                      draggable={false}
-                      className="h-16 w-16 shrink-0 object-contain"
-                      width={64}
-                      height={64}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="flex min-h-[36px] w-full flex-col items-center justify-center px-0.5 text-center">
-                    <span
-                      className={`line-clamp-2 w-full break-words text-[12px] font-medium leading-tight tracking-wide ${
-                        uiTheme === 'dark' ? 'text-mos-paper' : 'text-mos-ink'
-                      }`}
-                    >
-                      Figma
-                    </span>
-                  </div>
-                </div>
-              </AdminFolderCursorTip>
-            </DraggableDesktopItem>
-          </>
-        )}
-
-        {DESKTOP_FOLDERS.map((folder, index) => (
-          <DraggableFolder
-            key={folder.id}
-            id={folder.id}
-            title={folder.title}
-            icon={folder.icon}
-            subtitle={folder.subtitle}
-            cursorTipLabel={folder.cursorTipLabel}
-            initialX={folderPositions[folder.id]?.x ?? folder.x}
-            initialY={folderPositions[folder.id]?.y ?? folder.y}
-            flow={deskFlow}
-            isSelected={selectedDesktopItemId === folder.id}
-            onSelect={() => setSelectedDesktopItemId(folder.id)}
-            onDoubleClick={() => openOrFocusWindow(folder.windowTitle ?? folder.title)}
-            onPositionChange={(pos) => handleFolderPositionChange(folder.id, pos)}
+        {deskFlow ? (
+          <DesktopPager
+            items={deskItems}
             uiTheme={uiTheme}
-            unlockNonce={desktopFoldersUnlockNonce}
-            unlockAnimationDelayMs={index * FOLDER_REVEAL_STAGGER_MS}
+            dotsHidden={sheetWindows && openWindows.some((w) => !w.minimized)}
           />
-        ))}
+        ) : (
+          // Same stacking order as before: logo, shared folders, project folders.
+          ['identity', 'shared', 'projects'].flatMap((g) =>
+            deskItems.filter((it) => it.group === g).map((it) => it.node),
+          )
+        )}
         {openWindows
           .filter((w) => !w.minimized)
           .map((win) => (

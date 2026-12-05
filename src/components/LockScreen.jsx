@@ -51,6 +51,22 @@ function clockFace(d, mode) {
   return { main: formatLockTime(d) }
 }
 
+/** Silkscreen advance at the clock's tracking, in em per character (measured: "#023520" = 5.1em). */
+const CLOCK_EM_PER_CHAR = 0.73
+/**
+ * The clock's font size: its usual fluid size (--mos-clock-max, index.css), capped so the characters on
+ * screen always fit the width — the 7-character hex face is far wider than "02:37".
+ */
+function clockFontSize(face) {
+  const ems = face.main.length * CLOCK_EM_PER_CHAR + (face.suffix ? 0.6 : 0)
+  return `min(var(--mos-clock-max), calc((100vw - 64px) / ${ems.toFixed(2)}))`
+}
+
+/** Touch screens: the on-screen keyboard's Go key is the way in, so the hints read differently. */
+function isTouchScreen() {
+  return typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false)
+}
+
 /**
  * Fixed-size avatar slot. With no `src` it renders an intentional empty accent circle;
  * pass an image (e.g. the personal logo) and it fills the same circle — layout never shifts.
@@ -106,6 +122,8 @@ export default function LockScreen({
   const [coffeeFound] = useState(hasFoundCoffee)
   const [clockMode, setClockMode] = useState(0)
   const [password, setPassword] = useState('')
+  const [touch] = useState(isTouchScreen)
+  const [fieldFocused, setFieldFocused] = useState(false)
   const [feedback, setFeedback] = useState(null)
   const [accepted, setAccepted] = useState(false)
   /** The last wrong-attempt clue, so the same one is never shown twice in a row. */
@@ -121,10 +139,14 @@ export default function LockScreen({
     resetKey: 'coffee',
     delays: HINT_DELAYS_MS,
   })
-  const hintText = hintLevel > 0 ? coffeeHints({ clockOnCoffee })[hintLevel - 1] : null
+  const hintText = hintLevel > 0 ? coffeeHints({ clockOnCoffee, touch })[hintLevel - 1] : null
   /** A wrong-attempt clue stays until the next timed hint replaces it (or the visitor types again). */
   const showFeedback = feedback && (feedback.tone === 'ok' || feedback.level === hintLevel)
-  const statusLine = showFeedback ? feedback.text : hintText ?? 'Press Enter'
+  // Idle instruction: "Press Enter" with a keyboard. On touch it names the keyboard's Go key, and only
+  // while the keyboard is up; before that the field itself is the invitation.
+  const idleLine = touch ? (fieldFocused ? 'Tap Go to enter' : '') : 'Press Enter'
+  const statusLine = showFeedback ? feedback.text : hintText ?? idleLine
+  const isIdleLine = !showFeedback && !hintText
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -157,9 +179,11 @@ export default function LockScreen({
     }
   }, [stage, reduceMotion])
 
+  // Keyboard screens start in the field. Touch screens don't: the keyboard would cover the lock screen
+  // before anyone asked for it (and iOS ignores a focus that isn't a tap anyway).
   useEffect(() => {
-    if (isLockStage) inputRef.current?.focus({ preventScroll: true })
-  }, [isLockStage])
+    if (isLockStage && !touch) inputRef.current?.focus({ preventScroll: true })
+  }, [isLockStage, touch])
 
   useEffect(() => {
     if (!accepted) return
@@ -245,7 +269,7 @@ export default function LockScreen({
       aria-modal="true"
       aria-label="Mayar OS lock screen"
       tabIndex={-1}
-      className={`fixed inset-0 z-[10000] flex select-none flex-col items-center justify-between overflow-hidden px-[max(24px,env(safe-area-inset-left),env(safe-area-inset-right))] pb-[max(12vh,calc(16px+env(safe-area-inset-bottom)))] pt-[max(14vh,calc(52px+env(safe-area-inset-top)))] max-md:pb-[calc(var(--mos-wall-cluster-h)+12px+env(safe-area-inset-bottom))] font-sans antialiased outline-none ${surface}`}
+      className={`mos-lock fixed inset-0 z-[10000] flex select-none flex-col items-center justify-between overflow-hidden px-[max(24px,env(safe-area-inset-left),env(safe-area-inset-right))] pb-[max(12vh,calc(16px+env(safe-area-inset-bottom)))] pt-[max(14vh,calc(52px+env(safe-area-inset-top)))] max-md:pb-[calc(var(--mos-wall-cluster-h)+12px+env(safe-area-inset-bottom))] font-sans antialiased outline-none ${surface}`}
       // Re-locking from the Desktop plays the unlock exit in reverse: the screen drops back into place.
       initial={
         !animateIn ? { opacity: 1 } : reduceMotion ? { opacity: 0 } : { opacity: 0, y: '-6%' }
@@ -311,7 +335,7 @@ export default function LockScreen({
 
           {/* Date + time */}
           <motion.div className="relative flex flex-col items-center text-center" {...fadeUp(0.05)}>
-            <p className={`text-[18px] font-medium leading-none tracking-tight ${muted}`}>
+            <p data-lock="date" className={`text-[18px] font-medium leading-none tracking-tight ${muted}`}>
               {formatLockDate(now)}
             </p>
             <button
@@ -322,7 +346,8 @@ export default function LockScreen({
             >
               <time
                 dateTime={now.toISOString()}
-                className="mos-pixel-type tabular-nums block text-[clamp(52px,min(22vw,14vh),112px)] font-medium leading-[0.95] tracking-[-0.04em]"
+                className="mos-pixel-type tabular-nums block whitespace-nowrap font-medium leading-[0.95] tracking-[-0.04em]"
+                style={{ fontSize: clockFontSize(face) }}
               >
                 {face.main}
                 {face.suffix ? (
@@ -342,11 +367,11 @@ export default function LockScreen({
 
           {/* Identity + unlock */}
           <motion.div className="relative flex flex-col items-center" {...fadeUp(0.15)}>
-            <div className="relative">
+            <div className="relative" data-lock="avatar">
               <LockAvatar src={avatarSrc} isDark={isDark} />
 
             </div>
-            <p className="mt-4 text-[17px] font-semibold leading-none tracking-tight">{USER_NAME}</p>
+            <p data-lock="name" className="mt-4 text-[17px] font-semibold leading-none tracking-tight">{USER_NAME}</p>
 
             <form onSubmit={handleSubmit} className="mt-5 flex flex-col items-center" noValidate>
               <div ref={shakeScope}>
@@ -358,6 +383,9 @@ export default function LockScreen({
                     if (feedback?.tone !== 'ok') setFeedback(null)
                     setPassword(e.target.value)
                   }}
+                  onFocus={() => setFieldFocused(true)}
+                  onBlur={() => setFieldFocused(false)}
+                  enterKeyHint="go"
                   disabled={accepted}
                   aria-label="Password"
                   aria-describedby="lock-feedback"
@@ -377,7 +405,7 @@ export default function LockScreen({
                 role="status"
                 aria-live="polite"
                 className={`mt-3 max-w-[calc(100vw-48px)] whitespace-nowrap text-center text-[12px] font-normal leading-none max-md:whitespace-normal max-md:leading-snug ${
-                  statusLine === 'Press Enter' ? hint : muted
+                  isIdleLine ? hint : muted
                 }`}
               >
                 <motion.span
@@ -387,7 +415,7 @@ export default function LockScreen({
                   animate={{ opacity: 1 }}
                   transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASE_OUT }}
                 >
-                  {statusLine}
+                  {statusLine || '\u00A0'}
                 </motion.span>
               </p>
             </form>
