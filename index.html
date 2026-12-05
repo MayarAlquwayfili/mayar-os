@@ -11,6 +11,15 @@
       rel="stylesheet"
     />
     <title>Mayar OS</title>
+    <script>
+      /* Restore the saved Light / Dark theme before anything paints (key: src/utils/theme.js). */
+      try {
+        var t = localStorage.getItem('mayar-os:theme')
+        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       /* Pixel Pop: expose the palette tokens (defined once in src/index.css :root) as Tailwind colours. */

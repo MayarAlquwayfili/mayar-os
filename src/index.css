@@ -720,7 +720,7 @@ body,
   padding:
     clamp(12px, 3vw, 40px)
     max(clamp(10px, 3vw, 40px), env(safe-area-inset-right, 0px))
-    calc(var(--mos-dock-reserve) + 28px)
+    calc(var(--mos-dock-reserve) + 40px)
     max(clamp(10px, 3vw, 40px), env(safe-area-inset-left, 0px));
   overflow: hidden;
 }
@@ -728,7 +728,7 @@ body,
   justify-self: stretch;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: flex-end;
 }
 .mos-desk-logo-cell > .mos-flow-logo,
 .mos-flow-logo > [role='button'],
@@ -740,18 +740,9 @@ body,
 .mos-flow-logo .mos-logo {
   width: var(--mos-flow-logo-w, min(270px, 100%));
 }
-/* Items that can be moved around their page: no iOS press-and-hold callout; picked up, they ride on top. */
-.mos-pager [data-movable] {
-  -webkit-touch-callout: none;
-  transition: transform 140ms ease-out;
-}
-.mos-pager [data-movable].is-lifted {
-  position: relative;
-  z-index: 2;
-  transition: none;
-}
 .mos-pager-dots {
-  bottom: calc(var(--mos-dock-reserve) - 4px);
+  /* The dots float clear of the Dock: their centre sits ~28px above the Dock's top edge. */
+  bottom: calc(var(--mos-dock-reserve) + 8px);
   z-index: 1;
 }
 
@@ -764,8 +755,9 @@ body,
   --mos-sheet-bottom: calc(var(--mos-dock-reserve) + var(--mos-sheet-gap));
 }
 
-/* Touch screens: the text cursor, selection and handles take the brand selection yellow
-   (--color-mos-butter, as ::selection above); phones tint them from caret-color, not ::selection. */
+/* Touch screens: the text cursor takes the brand selection yellow (--color-mos-butter, as ::selection
+   above). iOS Safari draws text selection itself (UIKit) and ignores ::selection, so the highlight
+   and handles there stay the system colour; Android and desktop browsers honour ::selection. */
 @media (pointer: coarse) {
   .mos-field {
     caret-color: var(--color-mos-butter);
@@ -778,4 +770,14 @@ body,
    The lock screen lifts just its password field above the keys (LockScreen.jsx). */
 .mos-kb {
   --mos-sheet-bottom: calc(var(--kb-bottom, 0px) + var(--mos-sheet-gap));
+}
+
+/* Touch screens: the app and lock screen keep the full screen height while a keyboard is open (iOS
+   shrinks the viewport under its keyboard, which would squeeze everything sized to it). */
+@media (pointer: coarse) {
+  .mos-app-root,
+  .mos-lock {
+    bottom: auto;
+    height: var(--app-h, 100%);
+  }
 }

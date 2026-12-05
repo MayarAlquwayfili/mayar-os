@@ -35,6 +35,7 @@ import { useWindowDrag, useBlockTextSelection } from './hooks/useWindowDrag'
 import { MENU_BAR_PX, DOCK_SAFE_PX } from './constants/layout'
 import { useViewport } from './hooks/useViewport'
 import { useVisualViewport } from './hooks/useVisualViewport'
+import { readTheme, saveTheme } from './utils/theme'
 import { readDeskLayout, saveDeskItem } from './utils/deskLayout'
 import {
   MOHEETIK_TOOLS,
@@ -1614,8 +1615,6 @@ const FLOW_PAGE_GROUPS = [
   ['brewcha', 'side-b'],
   ['notion', 'v60', 'figma'],
 ]
-/** Flow desktop items the visitor can move around their page (touch: hold, then drag). */
-const FLOW_MOVABLE_ITEMS = ['identity', 'cv']
 
 /** Saved-layout ids of the admin layout's draggable items (the name logo is `identity`). */
 const DRAGGABLE_ADMIN_ITEMS = { notion: 'notion', v60: 'v60', figma: 'figma', identity: 'identitySticker' }
@@ -1648,10 +1647,12 @@ function formatNotifBody(body) {
 }
 
 export default function App() {
-  const [uiTheme, setUiTheme] = useState('light')
-  /** Expose the theme to the Pixel Pop CSS tokens (glass, wallpaper) via <html data-theme>. */
+  /** Light / Dark, restored from the last visit (utils/theme). */
+  const [uiTheme, setUiTheme] = useState(readTheme)
+  /** Expose the theme to the Pixel Pop CSS tokens (glass, wallpaper) via <html data-theme>, and remember it. */
   useEffect(() => {
     document.documentElement.dataset.theme = uiTheme
+    saveTheme(uiTheme)
   }, [uiTheme])
   /** Lock / welcome screen — shown on every load; unlocking reveals the desktop (adminFlow untouched). */
   const [isLocked, setIsLocked] = useState(true)
@@ -1987,7 +1988,7 @@ export default function App() {
 
   return (
     <div
-      className={`fixed inset-0 min-h-0 w-full overflow-hidden font-sans antialiased ${
+      className={`mos-app-root fixed inset-0 min-h-0 w-full overflow-hidden font-sans antialiased ${
         uiTheme === 'dark' ? 'mos-wallpaper text-mos-paper' : 'mos-wallpaper text-mos-ink'
       }`}
     >
@@ -2027,7 +2028,6 @@ export default function App() {
           <DesktopPager
             items={deskItems}
             pageGroups={FLOW_PAGE_GROUPS}
-            movable={FLOW_MOVABLE_ITEMS}
             uiTheme={uiTheme}
             dotsHidden={sheetWindows && openWindows.some((w) => !w.minimized)}
           />

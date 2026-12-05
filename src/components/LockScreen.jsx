@@ -6,6 +6,7 @@ import { hasSeenWelcome, isReturningVisitor, markVisited, markWelcomeSeen } from
 import LockAvatarImg from '../assets/logo/logo-star-color.png'
 import { ThemeToggle } from './TopStatusBar'
 import { useHintLadder } from '../hooks/useHintLadder'
+import { keyboardInset } from '../hooks/useVisualViewport'
 import { HINT_DELAYS_MS, coffeeHints, coffeeWrongAttempt } from '../utils/coffeeHints'
 
 const USER_NAME = 'Mayar Alquwayfili'
@@ -137,14 +138,15 @@ export default function LockScreen({
       // Where the field sits without any lift (the rendered offset may be mid-transition).
       const shown = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
       const bottom = el.getBoundingClientRect().bottom - shown
-      const keyboardOpen = window.innerHeight - vv.height > 120
-      setFieldLift(keyboardOpen ? Math.max(0, Math.round(bottom + 16 - vv.height)) : 0)
+      setFieldLift(keyboardInset() ? Math.max(0, Math.round(bottom + 16 - vv.height)) : 0)
     }
     const raf = requestAnimationFrame(fit)
     vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
     return () => {
       cancelAnimationFrame(raf)
       vv.removeEventListener('resize', fit)
+      vv.removeEventListener('scroll', fit)
       setFieldLift(0)
     }
   }, [touch, fieldFocused])
