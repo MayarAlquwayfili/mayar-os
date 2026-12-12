@@ -90,7 +90,7 @@ function LockAvatar({ src, isDark }) {
 
 /**
  * Full-viewport welcome + lock screen shown before the desktop.
- * Sits above TopStatusBar (z 9999) and below OfflineOverlay (z 10050).
+ * Sits above TopStatusBar (z 9999) and below the offline notice (OfflineBanner, z 10050).
  * Parent wraps it in <AnimatePresence> so the exit animation plays on unlock.
  *
  * Two stages: 'welcome' (a large title, once per session) → 'lock' (clock, identity, field, utility bar).

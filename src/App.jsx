@@ -3,13 +3,13 @@ import { AnimatePresence } from 'framer-motion'
 import FolderIcon from './assets/pixel/Folder.svg'
 import AppIconMoheetik from './assets/Moheetik/AppIconMoheetik.svg'
 import AppIconRECLAB from './assets/RECLAB/AppIconRECLAB.svg'
-import MockupRECLABLab from './assets/RECLAB/MockupLab.svg'
-import MockupRECLABWinCollection from './assets/RECLAB/MockupWinCollection.svg'
+import MockupRECLABLab from './assets/RECLAB/MockupLab.webp'
+import MockupRECLABWinCollection from './assets/RECLAB/MockupWinCollection.webp'
 import RECLABPopup from './assets/RECLAB/RECLAB_POPUP.svg'
 import RECLABButton from './assets/RECLAB/RECLAB_BUTTON.svg'
-import MockupMoheetik01 from './assets/Moheetik/MockupMoheetik01.svg'
-import MockupMoheetik02 from './assets/Moheetik/MockupMoheetik02.svg'
-import MockupMoheetik03 from './assets/Moheetik/MockupMoheetik03.svg'
+import MockupMoheetik01 from './assets/Moheetik/MockupMoheetik01.webp'
+import MockupMoheetik02 from './assets/Moheetik/MockupMoheetik02.webp'
+import MockupMoheetik03 from './assets/Moheetik/MockupMoheetik03.webp'
 import Dock from './components/Dock'
 import TopStatusBar from './components/TopStatusBar'
 import BrewchaContent from './components/BrewchaContent'
@@ -26,7 +26,7 @@ import { STICKERS, getDefaultStickerLayout } from './constants/stickers'
 import AdminFolderCursorTip from './components/AdminFolderCursorTip'
 import SharedSpacePopup from './components/SharedSpacePopup'
 import IdentityNameSticker from './components/IdentityNameSticker'
-import OfflineOverlay from './components/OfflineOverlay'
+import OfflineBanner from './components/OfflineBanner'
 import LockScreen from './components/LockScreen'
 import AboutCard from './components/AboutCard'
 import NotionFolderIcon from './assets/Admin/Notion_Folder.svg'
@@ -49,16 +49,15 @@ import {
 } from './constants/projects'
 import { readSharedFolders, saveSharedFolders } from './utils/sharedFolders'
 import { windowChrome, contentTokens, accentTokens } from './utils/windowContentTheme'
-import { playDesktopDropSfx, preloadDesktopMountSfx } from './utils/desktopDropSfx'
-import { getNotificationSfx } from './utils/notificationSfx'
+import { playSfx } from './utils/sfx'
 import TerminalContent from './components/TerminalContent'
 import { resetTerminalSession } from './utils/terminalSession'
 
 
-/** Desktop folder unlock stagger (CSS animation-delay only; single mount SFX on Accept) — Dock is unaffected */
+/** Desktop folder unlock stagger (CSS animation-delay only; single landing sound on Accept) — Dock is unaffected */
 const FOLDER_REVEAL_STAGGER_S = 0.085
 const FOLDER_REVEAL_STAGGER_MS = Math.round(FOLDER_REVEAL_STAGGER_S * 1000)
-/** Accept loading overlay duration before folder reveal + mount SFX. */
+/** Accept loading overlay duration before folder reveal + landing sound. */
 const ACCEPT_LOADING_MS = 2000
 /** The shared folders invitation opens on its own after the visitor closes their first project window. */
 const PROJECT_WINDOW_TITLES = new Set(['Suhail', 'Moheetik', 'Qaffatek', 'RECLAB', 'Brewcha', 'Side B'])
@@ -729,6 +728,7 @@ function CVContent({ uiTheme = 'light' }) {
             download={CV_PDF_NAME}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => playSfx('confirm')}
             className={`mt-4 inline-flex min-h-[36px] items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold outline-none transition-all hover:brightness-110 active:brightness-95 focus-visible:ring-2 focus-visible:ring-mos-accent focus-visible:ring-offset-1 ${A.btnSolid} ${A.textOnAccent}`}
           >
             <DownloadGlyph />
@@ -929,6 +929,15 @@ function focusTerminalInput() {
   requestAnimationFrame(() => document.getElementById('mos-terminal-input')?.focus({ preventScroll: true }))
 }
 
+/** On very short screens a free window keeps at least this much height, even if it then meets the Dock. */
+const WINDOW_MIN_ROOM_PX = 160
+
+/** A Dock tap this soon after the tap that opened the same window is ignored (an accidental double tap). */
+const DOCK_DOUBLE_TAP_MS = 400
+
+/** A newly opened window ignores presses for this long, so the rest of a double tap can't land on its content. */
+const WINDOW_OPEN_GUARD_MS = 400
+
 // Per-title window presets: { w, h, centered }
 const WINDOW_PRESETS = {
   Terminal: { w: 640, h: 420, centered: true },
@@ -967,22 +976,30 @@ function MacWindow({
         ? WINDOW_PRESETS.IMAGE_PREVIEW ?? {}
         : WINDOW_PRESETS[title] ?? {}
   const { w: baseMinW, h: baseMinH } = minWindowSizeForTitle(title)
-  // Never let a window's floor exceed the visible desktop.
-  const minW = Math.min(baseMinW, window.innerWidth)
-  const minH = Math.min(baseMinH, window.innerHeight - MENU_BAR_PX)
+  /** The viewport, followed live so a window refits when the browser is resized (see the refit effect). */
+  const [vp, setVp] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
+  // The room a free window may use: under the menu bar, above the Dock.
+  const availW = vp.w
+  const availH = Math.max(WINDOW_MIN_ROOM_PX, vp.h - MENU_BAR_PX - DOCK_SAFE_PX)
+  // Never let a window's floor exceed that room.
+  const minW = Math.min(baseMinW, availW)
+  const minH = Math.min(baseMinH, availH)
   const defaultW = preset.w ?? 700
   const defaultH = preset.h ?? 500
-  const initialW = Math.min(Math.max(minW, defaultW), window.innerWidth)
-  const initialH = Math.min(Math.max(minH, defaultH), window.innerHeight - MENU_BAR_PX)
+  const initialW = Math.min(Math.max(minW, defaultW), availW)
+  const initialH = Math.min(Math.max(minH, defaultH), availH)
 
   const [position, setPosition] = useState(() => {
     if (preset.centered) {
       return {
-        x: Math.max(0, Math.round((window.innerWidth  - initialW) / 2)),
-        y: Math.max(28, Math.round((window.innerHeight - initialH) / 2)),
+        x: Math.max(0, Math.round((availW - initialW) / 2)),
+        y: MENU_BAR_PX + Math.max(0, Math.round((availH - initialH) / 2)),
       }
     }
-    return { x: initialX ?? 60, y: initialY ?? 48 }
+    return {
+      x: Math.min(initialX ?? 60, Math.max(0, availW - initialW)),
+      y: Math.max(MENU_BAR_PX, Math.min(initialY ?? 48, MENU_BAR_PX + availH - initialH)),
+    }
   })
   const [size, setSize] = useState({ w: initialW, h: initialH })
   const [isResizing, setIsResizing] = useState(false)
@@ -993,11 +1010,53 @@ function MacWindow({
     position: { x: 0, y: 0 },
     size: { w: initialW, h: initialH },
   })
+
+  // Refit when the browser is resized: a window never stays larger than the room above the Dock, or
+  // partly off screen, so all of its content stays reachable. A size the visitor chose is kept when it
+  // still fits; the window only shrinks or slides as far as it must. (Sheets and maximized windows
+  // follow the viewport through CSS.)
+  const fitsViewportRef = useRef(false)
+  useEffect(() => {
+    fitsViewportRef.current = sheet || isMaximized
+  }, [sheet, isMaximized])
+  useEffect(() => {
+    const onResize = () => {
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      setVp({ w: vw, h: vh })
+      const el = windowRef.current
+      if (fitsViewportRef.current || !el) return
+      const roomH = Math.max(WINDOW_MIN_ROOM_PX, vh - MENU_BAR_PX - DOCK_SAFE_PX)
+      const w = Math.max(Math.min(baseMinW, vw), Math.min(el.offsetWidth, vw))
+      const h = Math.max(Math.min(baseMinH, roomH), Math.min(el.offsetHeight, roomH))
+      if (w !== el.offsetWidth || h !== el.offsetHeight) setSize({ w, h })
+      setPosition((p) => {
+        const x = Math.max(0, Math.min(p.x, vw - w))
+        const y = Math.max(MENU_BAR_PX, Math.min(p.y, MENU_BAR_PX + roomH - h))
+        return x === p.x && y === p.y ? p : { x, y }
+      })
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [baseMinW, baseMinH])
   const resizeRef = useRef(null)
   const resizeMoveRafRef = useRef(0)
   const resizeMovePendingRef = useRef(null)
 
   const windowRef = useRef(null)
+
+  // The rest of a double tap (or double click) that opened this window must not act on its content:
+  // e.g. on a phone, the second tap on the CV file would land on its Download PDF button. Presses in
+  // the first moments after opening are ignored; keyboard activation (detail 0) never is.
+  const openedAtRef = useRef(0)
+  useEffect(() => {
+    openedAtRef.current = performance.now()
+  }, [])
+  const swallowDoubleTapRest = (e) => {
+    if (e.detail === 0 || performance.now() - openedAtRef.current >= WINDOW_OPEN_GUARD_MS) return
+    e.preventDefault()
+    e.stopPropagation()
+  }
 
   // Focus goes into the window when it opens, and back to whatever opened it (a Dock icon, a desktop
   // file) when it closes, as long as focus was still inside the window. Same model as the About card.
@@ -1183,9 +1242,15 @@ function MacWindow({
 
   const toggleMaximize = () => {
     if (isMaximized) {
+      // Back to the frame it had, refitted if the browser changed size while it was maximized.
       const { position: p, size: s } = restoredRef.current
-      setPosition(p)
-      setSize({ w: Math.max(minW, s.w), h: Math.max(minH, s.h) })
+      const w = Math.max(minW, Math.min(s.w, availW))
+      const h = Math.max(minH, Math.min(s.h, availH))
+      setPosition({
+        x: Math.max(0, Math.min(p.x, availW - w)),
+        y: Math.max(MENU_BAR_PX, Math.min(p.y, MENU_BAR_PX + availH - h)),
+      })
+      setSize({ w, h })
       setIsMaximized(false)
     } else {
       restoredRef.current = {
@@ -1193,10 +1258,7 @@ function MacWindow({
         size: { ...size },
       }
       setPosition({ x: 0, y: MENU_BAR_PX })
-      setSize({
-        w: window.innerWidth,
-        h: window.innerHeight - MENU_BAR_PX,
-      })
+      setSize({ w: availW, h: availH })
       setIsMaximized(true)
       setHoverZone(null)
     }
@@ -1222,10 +1284,11 @@ function MacWindow({
       }
     : isMaximized
     ? {
+        // Fills the room between the menu bar and the Dock (it never sits under the Dock).
         left: 0,
         top: MENU_BAR_PX,
         width: '100vw',
-        height: `calc(100vh - ${MENU_BAR_PX}px)`,
+        height: availH,
         zIndex,
       }
     : {
@@ -1252,6 +1315,9 @@ function MacWindow({
       onMouseMove={syncHoverZone}
       onMouseLeave={() => !isResizing && setHoverZone(null)}
       onMouseDown={onShellMouseDown}
+      onMouseDownCapture={swallowDoubleTapRest}
+      onClickCapture={swallowDoubleTapRest}
+      onDoubleClickCapture={swallowDoubleTapRest}
     >
       <div
         data-titlebar
@@ -1707,13 +1773,34 @@ export default function App() {
   }, [uiTheme])
   /** Lock / welcome screen — shown on every load; unlocking reveals the desktop (adminFlow untouched). */
   const [isLocked, setIsLocked] = useState(true)
-  const handleUnlock = useCallback(() => setIsLocked(false), [])
+  const handleUnlock = useCallback(() => {
+    playSfx('unlock')
+    setIsLocked(false)
+  }, [])
   /** Toolbar star = Home: back to the lock screen. After the first unlock the lock screen drops back in. */
   const [relocked, setRelocked] = useState(false)
   const handleLock = useCallback(() => {
+    playSfx('lock')
     setRelocked(true)
     setIsLocked(true)
   }, [])
+
+  // Unlocking hands focus to the desktop's first item (its first file), so keyboard and screen reader
+  // visitors start on the desktop rather than nowhere. Left alone if something already took focus
+  // (the About card, opened from #about, focuses itself).
+  useEffect(() => {
+    if (isLocked) return undefined
+    const raf = requestAnimationFrame(() => {
+      const active = document.activeElement
+      const unclaimed = !active || active === document.body || active.closest('.mos-lock')
+      if (!unclaimed) return
+      const first =
+        document.querySelector('main [role="button"][tabindex="0"]') ??
+        document.querySelector('[aria-label^="Open "]')
+      first?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [isLocked])
 
   /** About card (menu bar "About"). Linkable as #about; it shows once the desktop is unlocked. */
   const [isAboutOpen, setIsAboutOpen] = useState(() => window.location.hash === '#about')
@@ -1764,11 +1851,6 @@ export default function App() {
     return () => clearAdminTimers()
   }, [clearAdminTimers])
 
-  useEffect(() => {
-    preloadDesktopMountSfx()
-    getNotificationSfx()
-  }, [])
-
   // While the invitation is up, fetch the shared folders' icons so they appear with their labels.
   useEffect(() => {
     if (adminFlow !== 'offered') return
@@ -1799,8 +1881,9 @@ export default function App() {
 
 
   const toggleUiTheme = useCallback(() => {
-    setUiTheme((t) => (t === 'light' ? 'dark' : 'light'))
-  }, [])
+    playSfx(uiTheme === 'light' ? 'themeDark' : 'themeLight')
+    setUiTheme(uiTheme === 'light' ? 'dark' : 'light')
+  }, [uiTheme])
 
   /** One adaptive model for every screen: flow grid below the desktop breakpoint, sheets on small/touch screens. */
   const { flow: deskFlow, sheets: sheetWindows } = useViewport()
@@ -1881,13 +1964,19 @@ export default function App() {
   )
 
   /** Dock: a project's icon opens its window, and closes it again if it is already open. */
+  const lastDockOpenRef = useRef({ id: null, at: 0 })
   const handleDockOpen = useCallback(
-    (id) => {
+    (id, { pointer = false } = {}) => {
       const open = openWindows.find((w) => w.id === id)
       if (open && DOCK_TOGGLE_APPS.has(id)) {
+        // A second tap or click right after the one that opened this window is a double tap, not a
+        // request to close it again. Keyboard activation is never held back.
+        const last = lastDockOpenRef.current
+        if (pointer && last.id === id && performance.now() - last.at < DOCK_DOUBLE_TAP_MS) return
         closeAppWindow(open)
         return
       }
+      lastDockOpenRef.current = { id, at: performance.now() }
       openOrFocusWindow(id)
       if (id === 'Terminal') focusTerminalInput()
     },
@@ -1930,7 +2019,7 @@ export default function App() {
       setAdminFlow('accepted')
       saveSharedFolders('accepted')
       setDesktopFoldersUnlockNonce((n) => n + 1)
-      playDesktopDropSfx()
+      playSfx('land')
     }, ACCEPT_LOADING_MS)
     timeoutsRef.current.push(t)
   }, [adminFlow, clearAdminTimers])
@@ -2064,7 +2153,7 @@ export default function App() {
         uiTheme === 'dark' ? 'mos-wallpaper text-mos-paper' : 'mos-wallpaper text-mos-ink'
       }`}
     >
-      <OfflineOverlay visible={isOffline} uiTheme={uiTheme} />
+      <OfflineBanner offline={isOffline} uiTheme={uiTheme} />
       <AnimatePresence>
         {isLocked ? (
           <LockScreen

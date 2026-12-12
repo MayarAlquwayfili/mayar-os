@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { accentTokens } from '../utils/windowContentTheme'
-import { playNotificationSfx, getNotificationSfx } from '../utils/notificationSfx'
+import { playSfx } from '../utils/sfx'
 
 /**
  * Shared Space invitation: a small floating Mayar OS window in the centre of the desktop, in the same
@@ -50,8 +50,7 @@ function PopupWindow({ uiTheme, loading, onExplore, onDismiss }) {
 
   // Opens with the notification sound, and puts keyboard focus on Explore.
   useEffect(() => {
-    getNotificationSfx()
-    playNotificationSfx()
+    playSfx('notify')
     exploreRef.current?.focus({ preventScroll: true })
   }, [])
 
@@ -99,10 +98,7 @@ function PopupWindow({ uiTheme, loading, onExplore, onDismiss }) {
                 ref={exploreRef}
                 type="button"
                 className={btnPrimary}
-                onClick={() => {
-                  playNotificationSfx()
-                  onExplore()
-                }}
+                onClick={onExplore}
               >
                 Explore
               </button>

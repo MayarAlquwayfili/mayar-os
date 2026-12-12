@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Download, FileText, Maximize2, X } from 'lucide-react'
@@ -24,6 +24,8 @@ export default function PdfEmbed({
   const T = contentTokens(uiTheme)
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
+  /** The Preview button, focused again when the preview closes. */
+  const openerRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
@@ -31,7 +33,16 @@ export default function PdfEmbed({
       if (e.key === 'Escape') close()
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // The preview is modal: the app behind it (#root; the preview is portalled to <body>) takes no
+    // focus or clicks while it is open, and focus returns to the Preview button afterwards.
+    const opener = openerRef.current
+    const root = document.getElementById('root')
+    if (root) root.inert = true
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (root) root.inert = false
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
   }, [open, close])
 
   const iconBtn = `inline-flex h-8 w-8 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80 ${T.pillDefault}`
@@ -53,11 +64,12 @@ export default function PdfEmbed({
         </div>
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
             if (window.matchMedia?.('(pointer: coarse)').matches) {
               window.open(src, '_blank', 'noopener')
               return
             }
+            openerRef.current = e.currentTarget
             setOpen(true)
           }}
           className={iconBtn}

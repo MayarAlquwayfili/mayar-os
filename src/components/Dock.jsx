@@ -68,7 +68,8 @@ function DockTile({
         aria-label={`${toggles && isOpen ? 'Close' : 'Open'} ${label}`}
         className="mos-tile mos-focus-ring relative h-[var(--mos-dock-tile)] w-[var(--mos-dock-tile)] rounded-[var(--mos-dock-radius)] transition-[transform] duration-500 hover:-translate-y-2 hover:scale-[1.3] active:scale-100"
         style={{ transitionTimingFunction: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
-        onClick={() => onOpen?.(id)}
+        // detail 0 = keyboard (Enter / Space); otherwise a mouse click or a tap.
+        onClick={(e) => onOpen?.(id, { pointer: e.detail !== 0 })}
       >
         <img
           src={resolvedIcon}

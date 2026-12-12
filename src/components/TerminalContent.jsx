@@ -29,6 +29,7 @@ import {
   promptSegments,
 } from '../constants/terminalContent'
 import { readTerminalSession, saveTerminalSession } from '../utils/terminalSession'
+import { playSfx } from '../utils/sfx'
 
 /** When the Terminal was last opened during this visit (drives the "Last login" line). */
 let lastOpenedAt = null
@@ -361,7 +362,10 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
 
   const onKeyDown = (e) => {
     if (mode !== 'idle' && mode !== 'hire') {
-      e.preventDefault()
+      // While the Terminal prints (its intro, a running command), typing waits; Escape (close the
+      // window), Tab (move focus) and browser / app shortcuts still go through.
+      const passThrough = e.key === 'Escape' || e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey
+      if (!passThrough) e.preventDefault()
       return
     }
     const ctrl = e.ctrlKey && !e.metaKey && !e.altKey
@@ -517,6 +521,11 @@ export default function TerminalContent({ uiTheme = 'light', onClose }) {
             ref={inputRef}
             value={input}
             onChange={(e) => {
+              // A soft key tap for characters typed (not deleting, pasting, history or Tab completion).
+              const kind = e.nativeEvent?.inputType ?? ''
+              if (kind.startsWith('insert') && kind !== 'insertFromPaste' && e.target.value.length > input.length) {
+                playSfx('key')
+              }
               setInputValue(e.target.value)
               setCaret(e.target.selectionStart ?? e.target.value.length)
             }}

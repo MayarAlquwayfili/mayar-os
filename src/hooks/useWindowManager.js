@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
+import { playSfx } from '../utils/sfx'
 
 /**
  * Manages the open-window stack: open/focus, bring-to-front, and close.
@@ -15,6 +16,8 @@ const Z_MAX   = 4999   // must stay below dock (5000) and menu bar (9999)
 export function useWindowManager() {
   const [openWindows, setOpenWindows] = useState([])
   const zCounterRef = useRef(Z_START)
+  /** The ids open as of the last change, so open / close sounds play once, outside the state updaters. */
+  const openIdsRef = useRef(new Set())
 
   const nextZ = () => {
     zCounterRef.current = zCounterRef.current >= Z_MAX ? Z_START + 1 : zCounterRef.current + 1
@@ -36,6 +39,10 @@ export function useWindowManager() {
             title: arg.title ?? arg.id,
           }
     if (!spec.id) return
+    if (!openIdsRef.current.has(spec.id)) {
+      openIdsRef.current.add(spec.id)
+      playSfx('windowOpen')
+    }
 
     setOpenWindows((prev) => {
       const existing = prev.find((w) => w.id === spec.id)
@@ -70,6 +77,7 @@ export function useWindowManager() {
 
   /** Remove a window from the stack entirely. */
   const closeWindow = useCallback((id) => {
+    if (openIdsRef.current.delete(id)) playSfx('windowClose')
     setOpenWindows((prev) => prev.filter((w) => w.id !== id))
   }, [])
 

@@ -3,9 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Moon, Sun, WifiOff } from 'lucide-react'
 import PersonalLogo from './PersonalLogo'
 import IcWifi from '../assets/Ic_wifi.svg'
-import IcGithub from '../assets/Ic_Github.svg'
-import IcLinkedin from '../assets/Ic_linkedin.svg'
-import IcBehance from '../assets/Ic_Behance.svg'
+import IcGithub from '../assets/Ic_Github.webp'
+import IcLinkedin from '../assets/Ic_linkedin.webp'
+import IcBehance from '../assets/Ic_Behance.webp'
 
 const SOCIAL_LINKS = [
   { href: 'https://github.com/MayarAlquwayfili', icon: IcGithub, label: 'GitHub' },

@@ -1,9 +1,7 @@
-@import "tailwindcss";
-
 /* ═══════════════════════════════════════════════════════════════════════
  * PIXEL POP — the Mayar OS visual identity (the only palette).
  * Single source of truth for chrome colours, in light and dark (App sets <html data-theme>).
- * The app styles with the Tailwind Play CDN (index.html), whose config maps each --color-mos-* below to
+ * The app styles with Tailwind, compiled at build time (tailwind.config.js), which maps each --color-mos-* below to
  * utilities: bg-mos-*, text-mos-*, border-mos-*, ring-mos-* (opacity modifiers work: bg-mos-accent/15).
  * Project brand colours inside case studies (Qaffatek, Brewcha, Suhail art…) are intentionally NOT tokenised.
  *

@@ -1,0 +1,7 @@
+/*
+ * Tailwind (tailwind.config.js), compiled at build time. Imported after index.css (src/main.jsx) so the
+ * cascade matches the Play CDN it replaces, whose styles were injected after the app's stylesheet.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
